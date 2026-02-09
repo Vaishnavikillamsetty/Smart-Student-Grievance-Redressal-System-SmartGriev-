@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal Dashboard - SmartGriev</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h3 {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .grievances-section {
+            background: var(--bg-card);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .grievance-card {
+            background: var(--bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            margin-bottom: var(--spacing-md);
+            transition: var(--transition);
+        }
+
+        .grievance-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .grievance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .badge-medium {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .badge-low {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .badge-pending {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .badge-in_progress {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .badge-resolved {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0.5rem;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+            margin-top: var(--spacing-lg);
+        }
+
+        .detail-row {
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>🎓 Principal Dashboard</h1>
+                <p class="text-muted">College-wide Grievance Overview</p>
+            </div>
+            <div class="user-info">
+                <span id="userName" class="text-muted"></span>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Grievances</h3>
+                <div class="stat-value" id="totalGrievances">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Awaiting Assignment</h3>
+                <div class="stat-value" id="awaitingGrievances">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Assigned to Domains</h3>
+                <div class="stat-value" id="assignedGrievances">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Resolved</h3>
+                <div class="stat-value" id="resolvedGrievances">0</div>
+            </div>
+        </div>
+
+        <!-- Grievances Section -->
+        <div class="grievances-section">
+            <div class="section-header">
+                <h2>Forwarded Grievances</h2>
+                <button class="btn btn-primary" onclick="loadGrievances()">🔄 Refresh</button>
+            </div>
+
+            <div id="grievancesList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <h3>Loading grievances...</h3>
+                    <p>Please wait while we fetch forwarded grievances.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign to Domain Modal -->
+    <div id="assignModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Assign to Domain</h2>
+                <button class="close-btn" onclick="closeModal('assignModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="assignTo">Assign To Domain</label>
+                <select id="assignTo">
+                    <option value="">-- Select Domain --</option>
+                    <option value="exam.admin@adityatekkali.edu.in">Exam Admin</option>
+                    <option value="maintenance.admin@adityatekkali.edu.in">Maintenance Admin</option>
+                    <option value="it.admin@adityatekkali.edu.in">IT Admin</option>
+                    <option value="library.admin@adityatekkali.edu.in">Library Admin</option>
+                    <option value="transport.admin@adityatekkali.edu.in">Transport Admin</option>
+                    <option value="hostel.admin@adityatekkali.edu.in">Hostel Admin</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="assignRemarks">Instructions (Optional)</label>
+                <textarea id="assignRemarks" placeholder="Add any instructions for the domain admin..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('assignModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitAssignment()">Assign Grievance</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Solution Modal -->
+    <div id="sendSolutionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📤 Send Solution</h2>
+                <button class="close-btn" onclick="closeModal('sendSolutionModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="solutionTo">Send Solution To</label>
+                <select id="solutionTo">
+                    <option value="">-- Select Recipient --</option>
+                    <optgroup label="Department HODs">
+                        <option value="hod.it@adityatekkali.edu.in">HOD IT</option>
+                        <option value="hod.cse@adityatekkali.edu.in">HOD CSE</option>
+                        <option value="hod.ece@adityatekkali.edu.in">HOD ECE</option>
+                        <option value="hod.eee@adityatekkali.edu.in">HOD EEE</option>
+                        <option value="hod.mech@adityatekkali.edu.in">HOD MECH</option>
+                        <option value="hod.civil@adityatekkali.edu.in">HOD CIVIL</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="solutionDetails">Solution Details (Optional)</label>
+                <textarea id="solutionDetails" placeholder="Describe the solution or resolution..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('sendSolutionModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitSolution()">📤 Send Solution</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        // Global variables
+        let allGrievances = [];
+        let currentGrievanceId = null;
+
+        if (!token || user.role !== 'principal') {
+            window.location.href = '/login.html';
+        }
+
+        document.getElementById('userName').textContent = user.name || user.email;
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Load grievances from API
+        async function loadGrievances() {
+            const grievancesList = document.getElementById('grievancesList');
+
+            try {
+                const response = await fetch('/api/grievances/principal', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch grievances');
+                }
+
+                const data = await response.json();
+                const { grievances, stats } = data;
+
+                // Store grievances globally
+                allGrievances = grievances;
+
+                // Update stats
+                document.getElementById('totalGrievances').textContent = stats.total || 0;
+                document.getElementById('awaitingGrievances').textContent = stats.awaiting || 0;
+                document.getElementById('assignedGrievances').textContent = stats.assigned || 0;
+                document.getElementById('resolvedGrievances').textContent = stats.resolved || 0;
+
+                // Display grievances
+                if (grievances.length === 0) {
+                    grievancesList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <h3>No Forwarded Grievances</h3>
+                            <p>Grievances forwarded by HODs will appear here.</p>
+                        </div>
+                    `;
+                } else {
+                    grievancesList.innerHTML = grievances.map(g => `
+                        <div class="grievance-card">
+                            <div class="grievance-header">
+                                <div>
+                                    <h3>${g.category}</h3>
+                                    <p class="text-muted">
+                                        Student: ${g.student_name} ${g.student_roll_number !== 'Anonymous' ? `(${g.student_roll_number})` : ''}
+                                    </p>
+                                    <p class="text-muted" style="font-size: 0.875rem;">
+                                        Department: ${g.department || 'N/A'} | Forwarded by: ${g.forwarded_by || 'N/A'}
+                                    </p>
+                                    <p class="text-muted" style="font-size: 0.875rem;">
+                                        Submitted: ${new Date(g.created_at).toLocaleDateString()}
+                                    </p>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    <span class="badge badge-${g.priority}">${g.priority.toUpperCase()}</span>
+                                    <span class="badge badge-${g.status}">${g.status.toUpperCase()}</span>
+                                </div>
+                            </div>
+                            <p>${g.description}</p>
+                            ${g.image_url ? `<img src="${g.image_url}" alt="Grievance image" style="max-width: 200px; border-radius: var(--radius-md); margin-top: var(--spacing-md);">` : ''}
+                            <div style="margin-top: var(--spacing-md); display: flex; gap: var(--spacing-sm);">
+                                ${!g.assigned_domain ? `<button class="btn btn-primary" onclick="assignToDomain(${g.id})">Assign to Domain</button>` : `<span class="badge badge-resolved">Assigned to ${g.assigned_domain}</span>`}
+                                ${g.status !== 'resolved' ? `<button class="btn btn-secondary" onclick="sendSolution(${g.id})">📤 Send Solution</button>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+            } catch (error) {
+                console.error('Error loading grievances:', error);
+                grievancesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h3>Error Loading Grievances</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Assign to domain function
+        function assignToDomain(id) {
+            currentGrievanceId = id;
+            document.getElementById('assignTo').value = '';
+            document.getElementById('assignRemarks').value = '';
+            openModal('assignModal');
+        }
+
+        // Submit assignment
+        async function submitAssignment() {
+            const assignTo = document.getElementById('assignTo').value;
+            const remarks = document.getElementById('assignRemarks').value;
+
+            if (!assignTo) {
+                alert('Please select a domain');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/grievances/${currentGrievanceId}/forward`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ forwardTo: assignTo, remarks })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to assign grievance');
+                }
+
+                const data = await response.json();
+                alert(`✅ ${data.message}\nAssigned to: ${data.forwardedTo}`);
+                closeModal('assignModal');
+                loadGrievances();
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to assign grievance: ' + error.message);
+            }
+        }
+
+        // Send solution function
+        function sendSolution(id) {
+            currentGrievanceId = id;
+            document.getElementById('solutionTo').value = '';
+            document.getElementById('solutionDetails').value = '';
+            openModal('sendSolutionModal');
+        }
+
+        // Submit solution
+        async function submitSolution() {
+            const solutionTo = document.getElementById('solutionTo').value;
+            const remarks = document.getElementById('solutionDetails').value;
+
+            if (!solutionTo) {
+                alert('Please select a recipient');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/grievances/${currentGrievanceId}/forward`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ forwardTo: solutionTo, remarks })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to send solution');
+                }
+
+                const data = await response.json();
+                alert(`✅ ${data.message}\nSent to: ${data.forwardedTo}`);
+                closeModal('sendSolutionModal');
+                loadGrievances();
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to send solution: ' + error.message);
+            }
+        }
+
+        // Load grievances on page load
+        loadGrievances();
+    </script>
+</body>
+
+</html>

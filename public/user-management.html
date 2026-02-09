@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - SmartGriev</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h3 {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .users-section {
+            background: var(--bg-card);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .search-box {
+            padding: var(--spacing-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+            min-width: 300px;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--spacing-md);
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .users-table th {
+            background: var(--bg-primary);
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .users-table tr:hover {
+            background: var(--bg-primary);
+        }
+
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .role-student {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .role-admin {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .role-hod {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .role-principal {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .role-domain {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            min-width: auto;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0.5rem;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+            margin-top: var(--spacing-lg);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .nav-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .nav-tab:hover:not(.active) {
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>👥 User Management</h1>
+                <p class="text-muted">Manage all system users</p>
+            </div>
+            <div style="display: flex; gap: var(--spacing-md);">
+                <button class="btn btn-secondary" onclick="window.location.href='/admin-dashboard.html'">← Back to
+                    Dashboard</button>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="stat-value" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Students</h3>
+                <div class="stat-value" id="studentCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>HODs</h3>
+                <div class="stat-value" id="hodCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Domain Admins</h3>
+                <div class="stat-value" id="domainAdminCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Admins</h3>
+                <div class="stat-value" id="adminCount">0</div>
+            </div>
+        </div>
+
+        <!-- Users Section -->
+        <div class="users-section">
+            <div class="section-header">
+                <h2>All Users</h2>
+                <div style="display: flex; gap: var(--spacing-md); align-items: center;">
+                    <input type="text" id="searchInput" class="search-box"
+                        placeholder="🔍 Search by name, email, or roll number...">
+                    <button class="btn btn-primary" onclick="loadUsers()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="filterByRole('all')">All Users</div>
+                <div class="nav-tab" onclick="filterByRole('student')">Students</div>
+                <div class="nav-tab" onclick="filterByRole('department_admin')">HODs</div>
+                <div class="nav-tab" onclick="filterByRole('domain_admin')">Domain Admins</div>
+                <div class="nav-tab" onclick="filterByRole('principal')">Principal</div>
+                <div class="nav-tab" onclick="filterByRole('admin')">Admins</div>
+            </div>
+
+            <div id="usersTableContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⏳</div>
+                    <h3>Loading users...</h3>
+                    <p>Please wait while we fetch all users.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔑 Change Password</h2>
+                <button class="close-btn" onclick="closeModal('passwordModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>User</label>
+                <input type="text" id="userNameDisplay" readonly
+                    style="background: var(--bg-primary); cursor: not-allowed;">
+            </div>
+            <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password (min 6 characters)" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('passwordModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitPasswordChange()">🔑 Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete User Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚠️ Delete User</h2>
+                <button class="close-btn" onclick="closeModal('deleteModal')">&times;</button>
+            </div>
+            <p>Are you sure you want to delete this user?</p>
+            <div class="form-group">
+                <label>User Details</label>
+                <input type="text" id="deleteUserDisplay" readonly
+                    style="background: var(--bg-primary); cursor: not-allowed;">
+            </div>
+            <p style="color: var(--danger); font-weight: 600;">⚠️ This action cannot be undone!</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+                <button class="btn" style="background: var(--danger); color: white;" onclick="confirmDelete()">🗑️
+                    Delete User</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || (user.role !== 'admin' && user.role !== 'super_admin')) {
+            window.location.href = '/login.html';
+        }
+
+        // Global variables
+        let allUsers = [];
+        let filteredUsers = [];
+        let currentUserId = null;
+        let currentFilter = 'all';
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            // Clear form fields
+            if (modalId === 'passwordModal') {
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            }
+        }
+
+        // Load all users
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/auth/users', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch users');
+                }
+
+                const data = await response.json();
+                allUsers = data.users;
+                filteredUsers = allUsers;
+
+                // Update stats
+                updateStats();
+
+                // Display users
+                displayUsers(filteredUsers);
+
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('usersTableContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h3>Error Loading Users</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = allUsers.length;
+            const students = allUsers.filter(u => u.role === 'student').length;
+            const hods = allUsers.filter(u => u.role === 'department_admin').length;
+            const domainAdmins = allUsers.filter(u => u.role === 'domain_admin').length;
+            const admins = allUsers.filter(u => u.role === 'admin' || u.role === 'super_admin' || u.role === 'principal').length;
+
+            document.getElementById('totalUsers').textContent = total;
+            document.getElementById('studentCount').textContent = students;
+            document.getElementById('hodCount').textContent = hods;
+            document.getElementById('domainAdminCount').textContent = domainAdmins;
+            document.getElementById('adminCount').textContent = admins;
+        }
+
+        // Display users in table
+        function displayUsers(users) {
+            const container = document.getElementById('usersTableContainer');
+
+            if (users.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>No Users Found</h3>
+                        <p>No users match your current filter.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const tableHTML = `
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Roll Number</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${users.map(u => `
+                            <tr>
+                                <td><strong>${u.name}</strong></td>
+                                <td>${u.email}</td>
+                                <td>${u.roll_number || '-'}</td>
+                                <td>${u.department || '-'}</td>
+                                <td>${getRoleBadge(u.role)}</td>
+                                <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-primary btn-icon" onclick="openPasswordModal(${u.id}, '${u.name}', '${u.email}')" title="Change Password">
+                                            🔑
+                                        </button>
+                                        <button class="btn btn-icon" style="background: var(--danger); color: white;" onclick="openDeleteModal(${u.id}, '${u.name}', '${u.email}')" title="Delete User">
+                                            🗑️
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = tableHTML;
+        }
+
+        // Get role badge HTML
+        function getRoleBadge(role) {
+            const roleMap = {
+                'student': { class: 'role-student', label: 'Student' },
+                'department_admin': { class: 'role-hod', label: 'HOD' },
+                'domain_admin': { class: 'role-domain', label: 'Domain Admin' },
+                'principal': { class: 'role-principal', label: 'Principal' },
+                'admin': { class: 'role-admin', label: 'Admin' },
+                'super_admin': { class: 'role-admin', label: 'Super Admin' }
+            };
+
+            const roleInfo = roleMap[role] || { class: 'role-student', label: role };
+            return `<span class="role-badge ${roleInfo.class}">${roleInfo.label}</span>`;
+        }
+
+        // Filter by role
+        function filterByRole(role) {
+            currentFilter = role;
+
+            // Update active tab
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filter users
+            if (role === 'all') {
+                filteredUsers = allUsers;
+            } else {
+                filteredUsers = allUsers.filter(u => u.role === role);
+            }
+
+            // Apply search if active
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            if (searchTerm) {
+                filteredUsers = filteredUsers.filter(u =>
+                    u.name.toLowerCase().includes(searchTerm) ||
+                    u.email.toLowerCase().includes(searchTerm) ||
+                    (u.roll_number && u.roll_number.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            displayUsers(filteredUsers);
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+
+            // Start with current filter
+            let users = currentFilter === 'all' ? allUsers : allUsers.filter(u => u.role === currentFilter);
+
+            // Apply search
+            if (searchTerm) {
+                users = users.filter(u =>
+                    u.name.toLowerCase().includes(searchTerm) ||
+                    u.email.toLowerCase().includes(searchTerm) ||
+                    (u.roll_number && u.roll_number.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            displayUsers(users);
+        });
+
+        // Open password modal
+        function openPasswordModal(userId, userName, userEmail) {
+            currentUserId = userId;
+            document.getElementById('userNameDisplay').value = `${userName} (${userEmail})`;
+            openModal('passwordModal');
+        }
+
+        // Submit password change
+        async function submitPasswordChange() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!newPassword || newPassword.length < 6) {
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/auth/users/${currentUserId}/password`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ newPassword })
+                });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.error || 'Failed to update password');
+                }
+
+                alert('✅ Password updated successfully!');
+                closeModal('passwordModal');
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to update password: ' + error.message);
+            }
+        }
+
+        // Open delete modal
+        function openDeleteModal(userId, userName, userEmail) {
+            currentUserId = userId;
+            document.getElementById('deleteUserDisplay').value = `${userName} (${userEmail})`;
+            openModal('deleteModal');
+        }
+
+        // Confirm delete
+        async function confirmDelete() {
+            try {
+                const response = await fetch(`/api/auth/users/${currentUserId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.error || 'Failed to delete user');
+                }
+
+                alert('✅ User deleted successfully!');
+                closeModal('deleteModal');
+                loadUsers(); // Reload users
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to delete user: ' + error.message);
+            }
+        }
+
+        // Load users on page load
+        loadUsers();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SmartGriev</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .dashboard {
+            min-height: 100vh;
+            padding: var(--spacing-lg);
+        }
+
+        .dashboard-header {
+            background: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid var(--border);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-card.overdue {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .stat-card.high-priority {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .filters {
+            background: var(--bg-card);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid var(--border);
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .grievance-card {
+            background: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .grievance-card.overdue {
+            border-left: 4px solid var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .grievance-card.high-priority {
+            border-left: 4px solid var(--warning);
+        }
+
+        .grievance-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard container">
+        <!-- Header -->
+        <div class="dashboard-header flex-between">
+            <div>
+                <h1>👨‍💼 Admin Dashboard</h1>
+                <p class="text-muted">Manage and track all grievances</p>
+            </div>
+            <div style="display: flex; gap: var(--spacing-md);">
+                <button class="btn btn-primary" onclick="window.location.href='/user-management.html'">👥 User
+                    Management</button>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalCount">-</div>
+                <div class="stat-label">Total Grievances</div>
+            </div>
+            <div class="stat-card overdue">
+                <div class="stat-value text-danger" id="overdueCount">-</div>
+                <div class="stat-label">Overdue</div>
+            </div>
+            <div class="stat-card high-priority">
+                <div class="stat-value text-warning" id="highPriorityCount">-</div>
+                <div class="stat-label">High Priority</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value text-warning" id="pendingCount">-</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value text-info" id="inProgressCount">-</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value text-success" id="resolvedCount">-</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <select class="form-select" id="filterPriority" onchange="applyFilters()" style="max-width: 200px;">
+                <option value="">All Priorities</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+            </select>
+
+            <select class="form-select" id="filterStatus" onchange="applyFilters()" style="max-width: 200px;">
+                <option value="">All Statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="OVERDUE">Overdue</option>
+            </select>
+
+            <select class="form-select" id="filterCategory" onchange="applyFilters()" style="max-width: 200px;">
+                <option value="">All Categories</option>
+                <option value="Academic">Academic</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Infrastructure">Infrastructure</option>
+                <option value="Safety">Safety</option>
+                <option value="Administration">Administration</option>
+            </select>
+
+            <button class="btn btn-secondary btn-sm" onclick="clearFilters()">Clear Filters</button>
+        </div>
+
+        <!-- Grievances List -->
+        <div id="grievancesList">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div id="updateModal" class="modal">
+        <div class="modal-content">
+            <h2>Update Grievance</h2>
+            <div id="updateError" class="alert alert-error hidden"></div>
+
+            <form id="updateForm">
+                <input type="hidden" id="updateGrievanceId">
+
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="updateStatus">
+                        <option value="PENDING">Pending</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="RESOLVED">Resolved</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Assign Department</label>
+                    <select class="form-select" id="updateDepartment">
+                        <option value="">Not Assigned</option>
+                        <option value="Academic Affairs">Academic Affairs</option>
+                        <option value="Hostel Management">Hostel Management</option>
+                        <option value="Infrastructure">Infrastructure</option>
+                        <option value="Security">Security</option>
+                        <option value="Administration">Administration</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeUpdateModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let allGrievances = [];
+        let filteredGrievances = [];
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!token || user.role !== 'admin') {
+                window.location.href = '/';
+                return;
+            }
+        }
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_URL}/grievances/stats`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('totalCount').textContent = data.total;
+                    document.getElementById('overdueCount').textContent = data.overdue;
+                    document.getElementById('highPriorityCount').textContent = data.highPriority;
+                    document.getElementById('pendingCount').textContent = data.pending;
+                    document.getElementById('inProgressCount').textContent = data.inProgress;
+                    document.getElementById('resolvedCount').textContent = data.resolved;
+                }
+            } catch (error) {
+                console.error('Failed to load statistics:', error);
+            }
+        }
+
+        // Load all grievances
+        async function loadGrievances() {
+            const container = document.getElementById('grievancesList');
+            container.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/grievances/all`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load grievances');
+                }
+
+                allGrievances = data.grievances;
+                filteredGrievances = allGrievances;
+                renderGrievances();
+
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+
+        // Render grievances
+        function renderGrievances() {
+            const container = document.getElementById('grievancesList');
+
+            if (filteredGrievances.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">No grievances found</p>';
+                return;
+            }
+
+            container.innerHTML = filteredGrievances.map(g => createGrievanceCard(g)).join('');
+        }
+
+        // Create grievance card
+        function createGrievanceCard(grievance) {
+            const status = grievance.computed_status || grievance.status;
+            const isOverdue = status === 'OVERDUE';
+            const isHighPriority = grievance.priority === 'HIGH';
+            const deadline = new Date(grievance.deadline);
+
+            return `
+                <div class="grievance-card ${isOverdue ? 'overdue' : ''} ${isHighPriority ? 'high-priority' : ''}">
+                    <div class="flex-between mb-2">
+                        <div>
+                            <h3>${grievance.category} - #${grievance.id}</h3>
+                            <p class="text-muted">
+                                ${grievance.is_anonymous ? '👤 Anonymous Submission' : `👤 ${grievance.student_name || 'N/A'} ${grievance.student_roll_number ? `(${grievance.student_roll_number})` : ''}`}
+                                ${!grievance.is_anonymous && grievance.student_email ? `<br>📧 ${grievance.student_email}` : ''}
+                            </p>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge badge-${grievance.priority.toLowerCase()}">${grievance.priority}</span>
+                            <span class="badge badge-${status.toLowerCase()}">${status}</span>
+                        </div>
+                    </div>
+                    
+                    <p>${grievance.description}</p>
+                    
+                    ${grievance.image_url ? `<img src="${grievance.image_url}" style="max-width: 200px; border-radius: var(--radius-md); margin-top: var(--spacing-sm);">` : ''}
+                    
+                    <div class="flex gap-2 mt-2" style="flex-wrap: wrap;">
+                        <span class="text-muted">📅 ${new Date(grievance.created_at).toLocaleDateString()}</span>
+                        <span class="text-muted">⏰ Deadline: ${deadline.toLocaleDateString()}</span>
+                        ${grievance.assigned_department ? `<span class="text-muted">🏢 ${grievance.assigned_department}</span>` : '<span class="text-warning">⚠️ Not Assigned</span>'}
+                    </div>
+                    
+                    ${isOverdue ? `
+                        <div class="alert alert-error mt-2">
+                            🚨 OVERDUE - Escalated to ${grievance.escalation_level || 'Department'}
+                        </div>
+                    ` : ''}
+                    
+                    <div class="grievance-actions">
+                        <button class="btn btn-primary btn-sm" onclick="openUpdateModal(${grievance.id}, '${status}', '${grievance.assigned_department || ''}')">
+                            Update Status
+                        </button>
+                        ${status !== 'RESOLVED' ? `
+                            <button class="btn btn-success btn-sm" onclick="resolveGrievance(${grievance.id})">
+                                Mark Resolved
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const priority = document.getElementById('filterPriority').value;
+            const status = document.getElementById('filterStatus').value;
+            const category = document.getElementById('filterCategory').value;
+
+            filteredGrievances = allGrievances.filter(g => {
+                const gStatus = g.computed_status || g.status;
+                return (!priority || g.priority === priority) &&
+                    (!status || gStatus === status) &&
+                    (!category || g.category === category);
+            });
+
+            renderGrievances();
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('filterPriority').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterCategory').value = '';
+            filteredGrievances = allGrievances;
+            renderGrievances();
+        }
+
+        // Open update modal
+        function openUpdateModal(id, status, department) {
+            document.getElementById('updateGrievanceId').value = id;
+            document.getElementById('updateStatus').value = status === 'OVERDUE' ? 'IN_PROGRESS' : status;
+            document.getElementById('updateDepartment').value = department;
+            document.getElementById('updateModal').classList.add('active');
+        }
+
+        // Close update modal
+        function closeUpdateModal() {
+            document.getElementById('updateModal').classList.remove('active');
+            document.getElementById('updateError').classList.add('hidden');
+        }
+
+        // Update grievance
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('updateGrievanceId').value;
+            const status = document.getElementById('updateStatus').value;
+            const department = document.getElementById('updateDepartment').value;
+            const errorDiv = document.getElementById('updateError');
+
+            try {
+                const response = await fetch(`${API_URL}/grievances/${id}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status, assigned_department: department })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to update grievance');
+                }
+
+                closeUpdateModal();
+                loadGrievances();
+                loadStatistics();
+
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.classList.remove('hidden');
+            }
+        });
+
+        // Resolve grievance
+        async function resolveGrievance(id) {
+            if (!confirm('Mark this grievance as resolved?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/grievances/${id}/resolve`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to resolve grievance');
+                }
+
+                loadGrievances();
+                loadStatistics();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        // Initialize
+        checkAuth();
+        loadStatistics();
+        loadGrievances();
+
+    </script>
+</body>
+
+</html>

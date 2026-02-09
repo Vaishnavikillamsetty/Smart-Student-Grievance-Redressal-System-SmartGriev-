@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - SmartGriev</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .dashboard {
+            min-height: 100vh;
+            padding: var(--spacing-lg);
+        }
+
+        .dashboard-header {
+            background: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid var(--border);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .nav-tab {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .grievance-card {
+            background: var(--bg-card);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            margin-bottom: var(--spacing-md);
+            transition: var(--transition);
+        }
+
+        .grievance-card:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .grievance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-sm);
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .grievance-meta {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+            margin-top: var(--spacing-sm);
+        }
+
+        .deadline-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-md);
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .progress-tracker {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--spacing-md);
+            position: relative;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .progress-step::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            width: 100%;
+            height: 3px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        .progress-step:first-child::before {
+            left: 50%;
+            width: 50%;
+        }
+
+        .progress-step:last-child::before {
+            width: 50%;
+        }
+
+        .progress-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 3px solid var(--border);
+            margin: 0 auto var(--spacing-xs);
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-step.active .progress-dot {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .progress-step.completed .progress-dot {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        /* Feedback Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            margin: var(--spacing-lg) 0;
+            font-size: 2.5rem;
+        }
+
+        .star {
+            cursor: pointer;
+            transition: var(--transition);
+            filter: grayscale(100%);
+            opacity: 0.3;
+        }
+
+        .star:hover,
+        .star.active {
+            filter: grayscale(0%);
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .star.active {
+            animation: starPulse 0.3s ease-out;
+        }
+
+        @keyframes starPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+
+            100% {
+                transform: scale(1.2);
+            }
+        }
+
+        .feedback-btn {
+            margin-top: var(--spacing-md);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .feedback-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .feedback-submitted {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid var(--success);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-md);
+            color: var(--success);
+            margin-top: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        /* Tracking Modal Styles */
+        .tracking-timeline {
+            margin-top: var(--spacing-lg);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 40px;
+            padding-bottom: var(--spacing-lg);
+            border-left: 3px solid var(--border);
+        }
+
+        .timeline-item:last-child {
+            border-left-color: transparent;
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -9px;
+            top: 0;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid var(--bg-card);
+            box-shadow: 0 0 0 3px var(--primary);
+        }
+
+        .timeline-item.submitted .timeline-dot {
+            background: #3b82f6;
+            box-shadow: 0 0 0 3px #3b82f6;
+        }
+
+        .timeline-item.forwarded .timeline-dot {
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px #f59e0b;
+        }
+
+        .timeline-item.current .timeline-dot {
+            background: #10b981;
+            box-shadow: 0 0 0 3px #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .timeline-content {
+            background: var(--bg-secondary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-sm);
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .timeline-action {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .timeline-time {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .timeline-details {
+            margin-top: var(--spacing-sm);
+        }
+
+        .timeline-detail-row {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .timeline-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            min-width: 100px;
+        }
+
+        .timeline-value {
+            color: var(--text-primary);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-badge.student {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .role-badge.department_admin {
+            background: rgba(139, 92, 246, 0.2);
+            color: #8b5cf6;
+        }
+
+        .role-badge.principal {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .role-badge.domain_admin {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .tracking-btn {
+            margin-top: var(--spacing-md);
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border: none;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tracking-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .current-handler-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid #10b981;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .current-handler-box h3 {
+            color: #10b981;
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard container">
+        <!-- Header -->
+        <div class="dashboard-header flex-between">
+            <div>
+                <h1>🎓 Student Dashboard</h1>
+                <p class="text-muted" id="welcomeText">Welcome back!</p>
+            </div>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('submit')">Submit Grievance</button>
+            <button class="nav-tab" onclick="switchTab('my')">My Grievances</button>
+        </div>
+
+        <!-- Submit Grievance Tab -->
+        <div id="submitTab" class="tab-content active">
+            <div class="card">
+                <h2>Submit New Grievance</h2>
+                <p class="text-muted mb-3">Your grievance will be automatically prioritized based on its content</p>
+
+                <div id="submitSuccess" class="alert alert-success hidden"></div>
+                <div id="submitError" class="alert alert-error hidden"></div>
+
+                <form id="grievanceForm">
+                    <div class="form-group">
+                        <label class="form-label">Category *</label>
+                        <select class="form-select" id="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Hostel">Hostel</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                            <option value="Safety">Safety</option>
+                            <option value="Administration">Administration</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-textarea" id="description" required
+                            placeholder="Describe your grievance in detail..."></textarea>
+                        <small class="text-muted">
+                            💡 Tip: Keywords like "harassment", "safety", "exam", "marks" will affect priority
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Upload Image (Optional)</label>
+                        <input type="file" class="form-input" id="image" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="anonymous">
+                            <span>Submit anonymously</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Submit Grievance</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- My Grievances Tab -->
+        <div id="myTab" class="tab-content">
+            <div id="grievancesList">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 style="margin-bottom: var(--spacing-sm);">⭐ Rate Your Experience</h2>
+            <p class="text-muted" style="margin-bottom: var(--spacing-lg);">
+                How satisfied are you with the resolution of your grievance?
+            </p>
+
+            <div class="star-rating" id="starRating">
+                <span class="star" data-rating="1" onclick="selectRating(1)">⭐</span>
+                <span class="star" data-rating="2" onclick="selectRating(2)">⭐</span>
+                <span class="star" data-rating="3" onclick="selectRating(3)">⭐</span>
+                <span class="star" data-rating="4" onclick="selectRating(4)">⭐</span>
+                <span class="star" data-rating="5" onclick="selectRating(5)">⭐</span>
+            </div>
+
+            <p id="ratingText" class="text-center text-muted"
+                style="margin-bottom: var(--spacing-lg); font-weight: 600;">
+                Select a rating
+            </p>
+
+            <div class="form-group">
+                <label class="form-label">Additional Comments (Optional)</label>
+                <textarea id="feedbackComment" class="form-textarea"
+                    placeholder="Share your thoughts about the resolution..." rows="4"></textarea>
+            </div>
+
+            <div id="feedbackError" class="alert alert-error hidden" style="margin-top: var(--spacing-md);"></div>
+
+            <div style="display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-lg);">
+                <button class="btn btn-primary" onclick="submitFeedback()" id="submitFeedbackBtn" style="flex: 1;">
+                    Submit Feedback
+                </button>
+                <button class="btn btn-secondary" onclick="closeFeedbackModal()" style="flex: 1;">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tracking Modal -->
+    <div id="trackingModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 700px;">
+            <h2 style="margin-bottom: var(--spacing-sm); display: flex; align-items: center; gap: var(--spacing-sm);">
+                📍 Grievance Tracking
+            </h2>
+            <p class="text-muted" style="margin-bottom: var(--spacing-lg);">
+                Track the complete journey of your grievance
+            </p>
+
+            <div id="trackingContent">
+                <div class="spinner"></div>
+            </div>
+
+            <div style="margin-top: var(--spacing-lg);">
+                <button class="btn btn-secondary" onclick="closeTrackingModal()" style="width: 100%;">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!token || user.role !== 'student') {
+                window.location.href = '/';
+                return;
+            }
+
+            currentUser = user;
+            document.getElementById('welcomeText').textContent = `Welcome back, ${user.name}!`;
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`${tab}Tab`).classList.add('active');
+
+            if (tab === 'my') {
+                loadMyGrievances();
+            }
+        }
+
+        // Submit grievance
+        document.getElementById('grievanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('category', document.getElementById('category').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('is_anonymous', document.getElementById('anonymous').checked);
+
+            const imageFile = document.getElementById('image').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            const successDiv = document.getElementById('submitSuccess');
+            const errorDiv = document.getElementById('submitError');
+
+            try {
+                const response = await fetch(`${API_URL}/grievances`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to submit grievance');
+                }
+
+                successDiv.innerHTML = `
+                    ✅ Grievance submitted successfully!<br>
+                    <strong>Priority:</strong> ${data.priority} | 
+                    <strong>Deadline:</strong> ${new Date(data.deadline).toLocaleDateString()}<br>
+                    <small>${data.reason}</small>
+                `;
+                successDiv.classList.remove('hidden');
+                errorDiv.classList.add('hidden');
+
+                document.getElementById('grievanceForm').reset();
+
+                setTimeout(() => successDiv.classList.add('hidden'), 8000);
+
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+            }
+        });
+
+        // Load my grievances
+        async function loadMyGrievances() {
+            const container = document.getElementById('grievancesList');
+            container.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/grievances/my`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load grievances');
+                }
+
+                if (data.grievances.length === 0) {
+                    container.innerHTML = '<p class="text-center text-muted">No grievances submitted yet</p>';
+                    return;
+                }
+
+                container.innerHTML = data.grievances.map(g => createGrievanceCard(g)).join('');
+
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+
+        // Create grievance card
+        function createGrievanceCard(grievance) {
+            const status = grievance.computed_status || grievance.status;
+            const isOverdue = status === 'OVERDUE';
+            const isResolved = status === 'RESOLVED';
+            const deadline = new Date(grievance.deadline);
+            const daysLeft = Math.ceil((deadline - new Date()) / (1000 * 60 * 60 * 24));
+            const hasFeedback = grievance.has_feedback; // Backend should provide this
+
+            return `
+                <div class="grievance-card">
+                    <div class="grievance-header">
+                        <div>
+                            <h3>${grievance.category}</h3>
+                            <p class="text-muted">ID: #${grievance.id}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge badge-${grievance.priority.toLowerCase()}">${grievance.priority}</span>
+                            <span class="badge badge-${status.toLowerCase()}">${status}</span>
+                        </div>
+                    </div>
+                    
+                    <p>${grievance.description}</p>
+                    
+                    ${grievance.image_url ? `<img src="${grievance.image_url}" style="max-width: 200px; border-radius: var(--radius-md); margin-top: var(--spacing-sm);">` : ''}
+                    
+                    <div class="grievance-meta">
+                        <span class="text-muted">📅 Submitted: ${new Date(grievance.created_at).toLocaleDateString()}</span>
+                        <span class="text-muted">⏰ Deadline: ${deadline.toLocaleDateString()}</span>
+                        ${grievance.assigned_department ? `<span class="text-muted">🏢 ${grievance.assigned_department}</span>` : ''}
+                    </div>
+                    
+                    ${isOverdue ? `
+                        <div class="deadline-warning mt-2">
+                            ⚠️ OVERDUE - Escalated to ${grievance.escalation_level || 'Department'}
+                        </div>
+                    ` : daysLeft <= 2 && status !== 'RESOLVED' ? `
+                        <div class="alert alert-warning mt-2">
+                            ⏰ ${daysLeft} day(s) left until deadline
+                        </div>
+                    ` : ''}
+                    
+                    <div class="progress-tracker">
+                        <div class="progress-step ${status === 'PENDING' || status === 'IN_PROGRESS' || status === 'RESOLVED' || status === 'OVERDUE' ? 'completed' : ''}">
+                            <div class="progress-dot"></div>
+                            <small>Pending</small>
+                        </div>
+                        <div class="progress-step ${status === 'IN_PROGRESS' || status === 'RESOLVED' || status === 'OVERDUE' ? 'completed' : status === 'IN_PROGRESS' ? 'active' : ''}">
+                            <div class="progress-dot"></div>
+                            <small>In Progress</small>
+                        </div>
+                        <div class="progress-step ${status === 'RESOLVED' ? 'completed' : ''}">
+                            <div class="progress-dot"></div>
+                            <small>Resolved</small>
+                        </div>
+                    </div>
+                    
+                    ${isResolved && grievance.resolution ? `
+                        <div style="background: rgba(34, 197, 94, 0.1); border: 2px solid var(--success); padding: var(--spacing-md); border-radius: var(--radius-md); margin-top: var(--spacing-md);">
+                            <h4 style="color: var(--success); margin-bottom: var(--spacing-sm); display: flex; align-items: center; gap: var(--spacing-sm);">
+                                ✅ Resolution
+                            </h4>
+                            <p style="margin: 0; color: var(--text-primary);">${grievance.resolution}</p>
+                            ${grievance.resolved_at ? `<p style="margin-top: var(--spacing-sm); font-size: 0.875rem; color: var(--text-muted);">Resolved on: ${new Date(grievance.resolved_at).toLocaleString()}</p>` : ''}
+                        </div>
+                    ` : ''}
+                    
+                    <button class="tracking-btn" onclick="openTrackingModal(${grievance.id})">
+                        📍 View Tracking History
+                    </button>
+                    
+                    ${isResolved ? (hasFeedback ? `
+                        <div class="feedback-submitted">
+                            ✅ Feedback submitted - Thank you!
+                        </div>
+                    ` : `
+                        <button class="feedback-btn" onclick="openFeedbackModal(${grievance.id})">
+                            ⭐ Give Feedback
+                        </button>
+                    `) : ''}
+                </div>
+            `;
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        // Feedback Modal Functions
+        let currentGrievanceId = null;
+        let selectedRating = 0;
+
+        function openFeedbackModal(grievanceId) {
+            currentGrievanceId = grievanceId;
+            selectedRating = 0;
+            document.getElementById('feedbackComment').value = '';
+            document.getElementById('feedbackError').classList.add('hidden');
+            document.getElementById('ratingText').textContent = 'Select a rating';
+
+            // Reset stars
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('active');
+            });
+
+            document.getElementById('feedbackModal').classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+            currentGrievanceId = null;
+            selectedRating = 0;
+        }
+
+        function selectRating(rating) {
+            selectedRating = rating;
+
+            // Update stars
+            document.querySelectorAll('.star').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+
+            // Update text
+            const ratingTexts = {
+                1: '⭐ Poor',
+                2: '⭐⭐ Fair',
+                3: '⭐⭐⭐ Good',
+                4: '⭐⭐⭐⭐ Very Good',
+                5: '⭐⭐⭐⭐⭐ Excellent'
+            };
+            document.getElementById('ratingText').textContent = ratingTexts[rating];
+        }
+
+        async function submitFeedback() {
+            const errorDiv = document.getElementById('feedbackError');
+            const submitBtn = document.getElementById('submitFeedbackBtn');
+
+            // Validation
+            if (selectedRating === 0) {
+                errorDiv.textContent = 'Please select a rating';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            const comment = document.getElementById('feedbackComment').value.trim();
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+
+                const response = await fetch(`${API_URL}/feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        grievance_id: currentGrievanceId,
+                        rating: selectedRating,
+                        comment: comment || null
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to submit feedback');
+                }
+
+                // Success!
+                closeFeedbackModal();
+
+                // Show success message
+                alert('✅ Thank you for your feedback!');
+
+                // Reload grievances to show updated status
+                loadMyGrievances();
+
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Feedback';
+            }
+        }
+
+        // Tracking Modal Functions
+        async function openTrackingModal(grievanceId) {
+            const modal = document.getElementById('trackingModal');
+            const content = document.getElementById('trackingContent');
+
+            modal.classList.remove('hidden');
+            content.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/grievances/${grievanceId}/history`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Server error. Please try again or contact admin.');
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load tracking history');
+                }
+
+                content.innerHTML = renderTrackingHistory(data);
+
+            } catch (error) {
+                console.error('Tracking error:', error);
+                content.innerHTML = `
+                    <div class="alert alert-error">
+                        <strong>Error loading tracking history</strong><br>
+                        ${error.message}<br><br>
+                        <small>Please refresh the page and try again.</small>
+                    </div>
+                `;
+            }
+        }
+
+        function closeTrackingModal() {
+            document.getElementById('trackingModal').classList.add('hidden');
+        }
+
+        function renderTrackingHistory(data) {
+            const { grievance, currentHandler, history } = data;
+
+            const roleNames = {
+                'student': 'Student',
+                'department_admin': 'HOD (Department Admin)',
+                'principal': 'Principal',
+                'domain_admin': 'Domain Admin'
+            };
+
+            const actionIcons = {
+                'SUBMITTED': '📝',
+                'FORWARDED': '➡️',
+                'STATUS_UPDATED': '🔄',
+                'RESOLVED': '✅'
+            };
+
+            let html = `
+                <div class="current-handler-box">
+                    <h3>🎯 Currently With</h3>
+                    <div class="timeline-detail-row">
+                        <span class="timeline-label">Handler:</span>
+                        <span class="timeline-value">
+                            <span class="role-badge ${currentHandler.role}">${roleNames[currentHandler.role] || currentHandler.role}</span>
+                            ${currentHandler.email ? `<br><small>${currentHandler.email}</small>` : ''}
+                        </span>
+                    </div>
+                    <div class="timeline-detail-row">
+                        <span class="timeline-label">Status:</span>
+                        <span class="timeline-value">
+                            <span class="badge badge-${currentHandler.status.toLowerCase()}">${currentHandler.status}</span>
+                        </span>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: var(--spacing-md);">📜 Complete History</h3>
+                <div class="tracking-timeline">
+            `;
+
+            history.forEach((item, index) => {
+                const isLast = index === history.length - 1;
+                const actionType = item.action.toLowerCase();
+                const icon = actionIcons[item.action] || '📌';
+
+                html += `
+                    <div class="timeline-item ${actionType} ${isLast ? 'current' : ''}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="timeline-action">${icon} ${item.action.replace('_', ' ')}</div>
+                                <div class="timeline-time">${new Date(item.created_at).toLocaleString()}</div>
+                            </div>
+                            <div class="timeline-details">
+                                <div class="timeline-detail-row">
+                                    <span class="timeline-label">Performed By:</span>
+                                    <span class="timeline-value">
+                                        ${item.performed_by}
+                                        <span class="role-badge ${item.performed_by_role}">${roleNames[item.performed_by_role] || item.performed_by_role}</span>
+                                    </span>
+                                </div>
+                                ${item.remarks ? `
+                                    <div class="timeline-detail-row">
+                                        <span class="timeline-label">Remarks:</span>
+                                        <span class="timeline-value">${item.remarks}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            return html;
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', (e) => {
+            const feedbackModal = document.getElementById('feedbackModal');
+            const trackingModal = document.getElementById('trackingModal');
+
+            if (e.target === feedbackModal) {
+                closeFeedbackModal();
+            }
+            if (e.target === trackingModal) {
+                closeTrackingModal();
+            }
+        });
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+
+</html>
