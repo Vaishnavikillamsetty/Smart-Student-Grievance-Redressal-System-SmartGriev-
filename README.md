@@ -133,6 +133,11 @@ A comprehensive hierarchical grievance management system designed for educationa
 
 ---
 
+## 🌍 Live Demo
+
+👉 https://smart-student-grievance-redressal-s.vercel.app/
+
+---
 ## 📦 Installation
 
 ### Prerequisites
@@ -682,4 +687,4 @@ For support, email your institution admin or create an issue in the repository.
 
 ---
 
-**Made with ❤️ for better student grievance management**
+
