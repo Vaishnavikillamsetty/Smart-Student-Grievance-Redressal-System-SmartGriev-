@@ -2,6 +2,13 @@ const db = require('../config/database');
 const { assignPriority, isOverdue, getEscalationLevel } = require('../utils/priorityEngine');
 const { analyzePriorityWithAI, detectPriorityWithKeywords } = require('../services/aiPriorityService');
 
+/** Students see this entry as the resolution of their grievance. */
+const logResolved = (grievanceId, user) => db.query(
+    `INSERT INTO grievance_history (grievance_id, action, performed_by, performed_by_role, remarks)
+     VALUES (?, 'RESOLVED', ?, ?, 'Marked as resolved')`,
+    [grievanceId, user.email, user.role]
+);
+
 /**
  * CREATE NEW GRIEVANCE
  * POST /api/grievances
@@ -159,13 +166,13 @@ exports.getAllGrievances = async (req, res) => {
                     ELSE u.email
                 END as student_email,
                 CASE 
-                    WHEN g.status != 'RESOLVED' AND datetime(g.deadline) < datetime('now') THEN 'OVERDUE'
+                    WHEN UPPER(g.status) != 'RESOLVED' AND datetime(g.deadline) < datetime('now') THEN 'OVERDUE'
                     ELSE g.status
                 END as computed_status
             FROM grievances g
             LEFT JOIN users u ON g.student_id = u.id
             ORDER BY 
-                CASE g.priority
+                CASE UPPER(g.priority)
                     WHEN 'HIGH' THEN 1
                     WHEN 'MEDIUM' THEN 2
                     WHEN 'LOW' THEN 3
@@ -204,7 +211,7 @@ exports.getMyGrievances = async (req, res) => {
             SELECT 
                 g.*,
                 CASE 
-                    WHEN g.status != 'RESOLVED' AND datetime(g.deadline) < datetime('now') THEN 'OVERDUE'
+                    WHEN UPPER(g.status) != 'RESOLVED' AND datetime(g.deadline) < datetime('now') THEN 'OVERDUE'
                     ELSE g.status
                 END as computed_status,
                 gh.remarks as resolution,
@@ -267,15 +274,18 @@ exports.getDepartmentGrievances = async (req, res) => {
             LEFT JOIN users u ON g.student_id = u.id
             WHERE g.department = ?
             ORDER BY 
-                CASE g.priority
-                    WHEN 'high' THEN 1
-                    WHEN 'medium' THEN 2
-                    WHEN 'low' THEN 3
+                CASE UPPER(g.priority)
+                    WHEN 'HIGH' THEN 1
+                    WHEN 'MEDIUM' THEN 2
+                    WHEN 'LOW' THEN 3
                 END,
                 g.created_at DESC
         `, [userDepartment]);
 
         // Get statistics
+        // These dashboards use lowercase status names
+        grievances.forEach(g => { g.status = g.status.toLowerCase(); });
+
         const total = grievances.length;
         const pending = grievances.filter(g => g.status === 'pending').length;
         const forwarded = grievances.filter(g => g.forwarded_by !== null).length;
@@ -316,22 +326,22 @@ exports.getStatistics = async (req, res) => {
         const [overdueResult] = await db.query(`
             SELECT COUNT(*) as count 
             FROM grievances 
-            WHERE status != 'RESOLVED' AND datetime(deadline) < datetime('now')
+            WHERE UPPER(status) != 'RESOLVED' AND datetime(deadline) < datetime('now')
         `);
 
         // Pending grievances
         const [pendingResult] = await db.query(
-            'SELECT COUNT(*) as count FROM grievances WHERE status = "PENDING"'
+            'SELECT COUNT(*) as count FROM grievances WHERE UPPER(status) = "PENDING"'
         );
 
         // In progress
         const [inProgressResult] = await db.query(
-            'SELECT COUNT(*) as count FROM grievances WHERE status = "IN_PROGRESS"'
+            'SELECT COUNT(*) as count FROM grievances WHERE UPPER(status) = "IN_PROGRESS"'
         );
 
         // Resolved
         const [resolvedResult] = await db.query(
-            'SELECT COUNT(*) as count FROM grievances WHERE status = "RESOLVED"'
+            'SELECT COUNT(*) as count FROM grievances WHERE UPPER(status) = "RESOLVED"'
         );
 
         res.json({
@@ -356,7 +366,12 @@ exports.getStatistics = async (req, res) => {
 exports.updateStatus = async (req, res) => {
     try {
         const { id } = req.params;
-        const { status, assigned_department } = req.body;
+        const { assigned_department } = req.body;
+        const status = req.body.status && String(req.body.status).toUpperCase();
+
+        if (status && !['PENDING', 'IN_PROGRESS', 'RESOLVED'].includes(status)) {
+            return res.status(400).json({ error: 'Invalid status' });
+        }
 
         const updateFields = [];
         const updateValues = [];
@@ -382,6 +397,8 @@ exports.updateStatus = async (req, res) => {
             updateValues
         );
 
+        if (status === 'RESOLVED') await logResolved(id, req.user);
+
         res.json({ message: 'Grievance updated successfully' });
 
     } catch (error) {
@@ -402,6 +419,8 @@ exports.resolveGrievance = async (req, res) => {
             'UPDATE grievances SET status = ? WHERE id = ?',
             ['RESOLVED', id]
         );
+
+        await logResolved(id, req.user);
 
         res.json({ message: 'Grievance resolved successfully' });
 
@@ -496,15 +515,18 @@ exports.getPrincipalGrievances = async (req, res) => {
             LEFT JOIN users u ON g.student_id = u.id
             WHERE g.current_handler_role = 'principal'
             ORDER BY 
-                CASE g.priority
-                    WHEN 'high' THEN 1
-                    WHEN 'medium' THEN 2
-                    WHEN 'low' THEN 3
+                CASE UPPER(g.priority)
+                    WHEN 'HIGH' THEN 1
+                    WHEN 'MEDIUM' THEN 2
+                    WHEN 'LOW' THEN 3
                 END,
                 g.created_at DESC
         `);
 
         // Get statistics
+        // These dashboards use lowercase status names
+        grievances.forEach(g => { g.status = g.status.toLowerCase(); });
+
         const total = grievances.length;
         const awaiting = grievances.filter(g => !g.assigned_domain).length;
         const assigned = grievances.filter(g => g.assigned_domain !== null).length;
@@ -555,15 +577,18 @@ exports.getDomainAdminGrievances = async (req, res) => {
             LEFT JOIN users u ON g.student_id = u.id
             WHERE g.current_handler_email = ?
             ORDER BY 
-                CASE g.priority
-                    WHEN 'high' THEN 1
-                    WHEN 'medium' THEN 2
-                    WHEN 'low' THEN 3
+                CASE UPPER(g.priority)
+                    WHEN 'HIGH' THEN 1
+                    WHEN 'MEDIUM' THEN 2
+                    WHEN 'LOW' THEN 3
                 END,
                 g.created_at DESC
         `, [userEmail]);
 
         // Get statistics
+        // These dashboards use lowercase status names
+        grievances.forEach(g => { g.status = g.status.toLowerCase(); });
+
         const total = grievances.length;
         const pending = grievances.filter(g => g.status === 'pending').length;
         const inProgress = grievances.filter(g => g.status === 'in_progress').length;

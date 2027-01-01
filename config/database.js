@@ -1,54 +1,40 @@
-// Graceful database connection with fallback
-let db = null;
+const sqlite3 = require('sqlite3');
+const { DB_PATH } = require('./paths');
+const { prepareDatabase } = require('./schema');
+
 let isConnected = false;
 
-try {
-    const sqlite3 = require('sqlite3');
-    const path = require('path');
+const db = new sqlite3.Database(DB_PATH);
 
-    const dbPath = path.join(__dirname, '..', 'smartgriev_new.db');
-
-    db = new sqlite3.Database(dbPath, (err) => {
-        if (err) {
-            console.error('❌ Database connection failed:', err.message);
-            console.log('⚠️  Server will start but database operations will fail');
-            console.log('💡 Please install Node.js v18 LTS to fix this issue');
-        } else {
-            console.log('✅ Database connected successfully (SQLite)');
-            isConnected = true;
-            db.run('PRAGMA journal_mode = WAL;');
-            db.run('PRAGMA busy_timeout = 5000;');
-        }
+const run = (sql, params = []) => new Promise((resolve, reject) => {
+    db.run(sql, params, function (err) {
+        if (err) reject(err);
+        else resolve({ lastID: this.lastID, changes: this.changes });
     });
-} catch (error) {
-    console.error('❌ SQLite module not available:', error.message);
-    console.log('⚠️  Server will start in limited mode');
-    console.log('💡 Install Node.js v18 LTS from nodejs.org to enable database');
-}
+});
 
-// Promisify database operations
-const runAsync = (sql, params = []) => {
-    if (!db || !isConnected) {
-        return Promise.reject(new Error('Database not connected. Please install Node.js v18 LTS.'));
-    }
-    return new Promise((resolve, reject) => {
-        db.run(sql, params, function (err) {
-            if (err) reject(err);
-            else resolve({ lastID: this.lastID, changes: this.changes });
-        });
-    });
+const all = (sql, params = []) => new Promise((resolve, reject) => {
+    db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows)));
+});
+
+// Every query waits for this, so requests that arrive during start-up do not fail.
+const ready = (async () => {
+    await run('PRAGMA journal_mode = WAL;');
+    await run('PRAGMA busy_timeout = 5000;');
+    await prepareDatabase(run, all);
+    isConnected = true;
+    console.log('✅ Database connected successfully (SQLite)');
+})();
+ready.catch((error) => console.error('❌ Database connection failed:', error.message));
+
+const runAsync = async (sql, params) => {
+    await ready;
+    return run(sql, params);
 };
 
-const allAsync = (sql, params = []) => {
-    if (!db || !isConnected) {
-        return Promise.reject(new Error('Database not connected. Please install Node.js v18 LTS.'));
-    }
-    return new Promise((resolve, reject) => {
-        db.all(sql, params, (err, rows) => {
-            if (err) reject(err);
-            else resolve(rows);
-        });
-    });
+const allAsync = async (sql, params) => {
+    await ready;
+    return all(sql, params);
 };
 
 // Export promisified functions compatible with mysql2 format
@@ -68,6 +54,7 @@ module.exports = {
         }
     },
     db,
+    ready,
     runAsync,
     allAsync,
     isConnected: () => isConnected

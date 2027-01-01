@@ -6,7 +6,7 @@ const db = require('./config/database');
  * 
  * This script creates the admin account in the database
  * Email: admin@smartgriev.com
- * Password: admin123 (or whatever you set below)
+ * Password: the SEED_PASSWORD value from .env
  */
 
 async function createAdminAccount() {
@@ -15,7 +15,7 @@ async function createAdminAccount() {
 
         // Admin details
         const adminEmail = 'admin@smartgriev.com';
-        const adminPassword = 'admin123';  // ← Change if you want different password
+        const adminPassword = require('./config/seedPassword');
         const adminName = 'System Admin';
 
         // Check if admin already exists

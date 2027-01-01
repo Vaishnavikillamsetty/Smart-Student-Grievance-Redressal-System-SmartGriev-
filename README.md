@@ -165,7 +165,7 @@ PORT=3000
 NODE_ENV=development
 
 # JWT Secret
-JWT_SECRET=your_super_secret_jwt_key_here
+JWT_SECRET=a_long_random_value
 
 # Google AI API Key
 GEMINI_API_KEY=your_google_ai_api_key_here
@@ -180,6 +180,7 @@ INSTITUTION_EMAIL=@adityatekkali.edu.in
 ### Step 4: Database Setup
 ```bash
 # Create fresh database with all tables
+# First set SEED_PASSWORD in .env, then:
 node create-fresh-db.js
 
 # Or use the setup script
@@ -222,34 +223,33 @@ The server will start at `http://localhost:3000`
 
 #### Students
 ```
-Email: vaishnavi@adityatekkali.edu.in
-Password: student123
+Register your own account with an @adityatekkali.edu.in email.
 ```
 
 #### Department HODs
 ```
-HOD IT:    hod.it@adityatekkali.edu.in / hod123
-HOD CSE:   hod.cse@adityatekkali.edu.in / hod123
-HOD ECE:   hod.ece@adityatekkali.edu.in / hod123
-HOD EEE:   hod.eee@adityatekkali.edu.in / hod123
-HOD MECH:  hod.mech@adityatekkali.edu.in / hod123
-HOD CIVIL: hod.civil@adityatekkali.edu.in / hod123
+HOD IT:    hod.it@adityatekkali.edu.in
+HOD CSE:   hod.cse@adityatekkali.edu.in
+HOD ECE:   hod.ece@adityatekkali.edu.in
+HOD EEE:   hod.eee@adityatekkali.edu.in
+HOD MECH:  hod.mech@adityatekkali.edu.in
+HOD CIVIL: hod.civil@adityatekkali.edu.in
 ```
 
 #### Principal
 ```
 Email: principal@adityatekkali.edu.in
-Password: hod123
+Password: your SEED_PASSWORD
 ```
 
 #### Domain Administrators
 ```
-Exam Admin:        exam.admin@adityatekkali.edu.in / hod123
-Maintenance Admin: maintenance.admin@adityatekkali.edu.in / hod123
-IT Admin:          it.admin@adityatekkali.edu.in / hod123
-Library Admin:     library.admin@adityatekkali.edu.in / hod123
-Transport Admin:   transport.admin@adityatekkali.edu.in / hod123
-Hostel Admin:      hostel.admin@adityatekkali.edu.in / hod123
+Exam Admin:        exam.admin@adityatekkali.edu.in
+Maintenance Admin: maintenance.admin@adityatekkali.edu.in
+IT Admin:          it.admin@adityatekkali.edu.in
+Library Admin:     library.admin@adityatekkali.edu.in
+Transport Admin:   transport.admin@adityatekkali.edu.in
+Hostel Admin:      hostel.admin@adityatekkali.edu.in
 ```
 
 ---
@@ -475,7 +475,7 @@ CREATE TABLE feedback (
 ### Complete Testing Flow
 
 #### Test 1: Student Submits Grievance
-1. Login as Student: `vaishnavi@adityatekkali.edu.in` / `student123`
+1. Register a student account and log in
 2. Navigate to Student Dashboard
 3. Click "Submit New Grievance"
 4. Fill in details (Category: Hostel)
@@ -483,7 +483,7 @@ CREATE TABLE feedback (
 6. ✅ Verify auto-routing to HOD IT
 
 #### Test 2: HOD Forwards to Principal
-1. Login as HOD IT: `hod.it@adityatekkali.edu.in` / `hod123`
+1. Login as HOD IT: `hod.it@adityatekkali.edu.in` / the `SEED_PASSWORD` you chose
 2. Go to HOD Dashboard
 3. View the grievance
 4. Click "Forward to Principal"
@@ -492,7 +492,7 @@ CREATE TABLE feedback (
 7. ✅ Verify forwarding
 
 #### Test 3: Principal Assigns to Domain Admin
-1. Login as Principal: `principal@adityatekkali.edu.in` / `hod123`
+1. Login as Principal: `principal@adityatekkali.edu.in` / the `SEED_PASSWORD` you chose
 2. Go to Principal Dashboard
 3. View forwarded grievance
 4. Click "Assign to Domain"
@@ -501,7 +501,7 @@ CREATE TABLE feedback (
 7. ✅ Verify assignment
 
 #### Test 4: Domain Admin Resolves
-1. Login as Hostel Admin: `hostel.admin@adityatekkali.edu.in` / `hod123`
+1. Login as Hostel Admin: `hostel.admin@adityatekkali.edu.in` / the `SEED_PASSWORD` you chose
 2. Go to Domain Admin Dashboard
 3. View assigned grievance
 4. Update status to "In Progress"

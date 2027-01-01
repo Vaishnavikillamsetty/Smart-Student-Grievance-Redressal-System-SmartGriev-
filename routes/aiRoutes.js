@@ -167,16 +167,12 @@ router.get('/test', async (req, res) => {
  */
 router.get('/status', (req, res) => {
     const hasApiKey = !!process.env.GEMINI_API_KEY;
-    const apiKeyPreview = process.env.GEMINI_API_KEY
-        ? process.env.GEMINI_API_KEY.substring(0, 10) + '...'
-        : 'Not configured';
 
     res.status(200).json({
         success: true,
         ai_service: 'Google Gemini AI',
-        model: 'gemini-pro',
+        model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
         api_key_configured: hasApiKey,
-        api_key_preview: apiKeyPreview,
         fallback_available: true,
         status: hasApiKey ? 'Ready' : 'Using fallback (keyword-based)',
         endpoints: {

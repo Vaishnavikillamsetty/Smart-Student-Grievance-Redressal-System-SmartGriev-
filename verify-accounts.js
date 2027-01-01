@@ -28,8 +28,8 @@ db.all("SELECT id, name, email, role, department FROM users", (err, users) => {
                 console.error('❌ Error checking HOD IT:', err);
             } else if (user) {
                 console.log('🔐 Testing password for hod.it@adityatekkali.edu.in...');
-                const isValid = bcrypt.compareSync('hod123', user.password);
-                console.log(`   Password 'hod123' is: ${isValid ? '✅ VALID' : '❌ INVALID'}`);
+                const isValid = bcrypt.compareSync(require('./config/seedPassword'), user.password);
+                console.log(`   SEED_PASSWORD is: ${isValid ? '✅ VALID' : '❌ INVALID'}`);
             } else {
                 console.log('❌ HOD IT account not found!');
             }

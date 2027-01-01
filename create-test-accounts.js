@@ -9,7 +9,7 @@ const db = new sqlite3.Database(dbPath);
 console.log('🔄 Creating Test HOD Accounts...\n');
 
 async function createAccounts() {
-    const password = await bcrypt.hash('hod123', 10);
+    const password = await bcrypt.hash(require('./config/seedPassword'), 10);
 
     db.serialize(() => {
         // Create HOD accounts for each department
@@ -73,9 +73,9 @@ async function createAccounts() {
         setTimeout(() => {
             console.log('\n🎉 All test accounts created!');
             console.log('\n📝 Login Credentials:');
-            console.log('  HODs: hod.cse@adityatekkali.edu.in / hod123');
-            console.log('  Principal: principal@adityatekkali.edu.in / hod123');
-            console.log('  Domain Admins: hostel.admin@adityatekkali.edu.in / hod123');
+            console.log('  HODs: hod.cse@adityatekkali.edu.in / SEED_PASSWORD');
+            console.log('  Principal: principal@adityatekkali.edu.in / SEED_PASSWORD');
+            console.log('  Domain Admins: hostel.admin@adityatekkali.edu.in / SEED_PASSWORD');
             console.log('\n✨ You can now test the hierarchical system!');
             db.close();
             process.exit(0);

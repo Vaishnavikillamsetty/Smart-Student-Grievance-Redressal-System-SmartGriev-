@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../config/database');
+const JWT_SECRET = require('../config/jwt');
 
 /**
  * REGISTER NEW USER
@@ -17,7 +18,11 @@ const db = require('../config/database');
  */
 exports.register = async (req, res) => {
     try {
-        const { name, roll_number, email, department, password, confirmPassword, role } = req.body;
+        const { name, roll_number, email, department, password, confirmPassword } = req.body;
+
+        // Anyone can call this route, so it only ever creates students.
+        // Staff accounts are created on the server (see SEED_PASSWORD in .env.example).
+        const role = 'student';
 
         console.log('📝 Registration attempt:', { name, roll_number, email, department, role });
 
@@ -31,7 +36,7 @@ exports.register = async (req, res) => {
         }
 
         // ✅ STEP 1.5: Check department for students
-        if (role !== 'admin' && role !== 'super_admin' && !department) {
+        if (!department) {
             console.log('❌ Validation failed: Missing department');
             return res.status(400).json({
                 success: false,
@@ -41,28 +46,13 @@ exports.register = async (req, res) => {
 
         // ✅ STEP 2: STRICT COLLEGE EMAIL VALIDATION
         // Only allow @adityatekkali.edu.in emails for students
-        // Admin can use admin@smartgriev.com
-        const isAdminRole = role === 'admin';
         const isCollegeEmail = email.toLowerCase().endsWith('@adityatekkali.edu.in');
-        const isAdminEmail = email.toLowerCase() === 'admin@smartgriev.com';
 
-        console.log('🔍 Email validation:', { isAdminRole, isCollegeEmail, isAdminEmail });
-
-        // Reject non-college emails for students
-        if (!isAdminRole && !isCollegeEmail) {
+        if (!isCollegeEmail) {
             console.log('❌ Email validation failed: Not a college email');
             return res.status(400).json({
                 success: false,
                 message: 'Only Aditya Tekkali college email IDs are allowed (@adityatekkali.edu.in)'
-            });
-        }
-
-        // Reject non-admin emails for admin role
-        if (isAdminRole && !isAdminEmail) {
-            console.log('❌ Email validation failed: Invalid admin email');
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid admin email. Use admin@smartgriev.com'
             });
         }
 
@@ -107,7 +97,7 @@ exports.register = async (req, res) => {
         console.log('💾 Inserting user into database...');
         const [result] = await db.query(
             'INSERT INTO users (name, roll_number, email, department, password, role, active_status) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [name, roll_number || null, email, department || null, hashedPassword, role || 'student', 1]
+            [name, roll_number || null, email, department || null, hashedPassword, role, 1]
         );
 
         console.log('✅ User registered successfully:', result.insertId);
@@ -174,7 +164,7 @@ exports.login = async (req, res) => {
         // Generate JWT token
         const token = jwt.sign(
             { id: user.id, email: user.email, role: user.role, department: user.department },
-            process.env.JWT_SECRET || 'your-secret-key',
+            JWT_SECRET,
             { expiresIn: '24h' }
         );
 

@@ -69,7 +69,7 @@ async function setupDatabase() {
         console.log('✅ Feedback table created');
 
         // Create default admin user
-        const adminPassword = await bcrypt.hash('admin123', 10);
+        const adminPassword = await bcrypt.hash(require('./config/seedPassword'), 10);
         await connection.query(`
             INSERT INTO users (name, email, password, role) 
             VALUES ('Admin User', 'admin@smartgriev.com', ?, 'admin')
@@ -77,10 +77,10 @@ async function setupDatabase() {
         `, [adminPassword]);
         console.log('✅ Default admin user created');
         console.log('   Email: admin@smartgriev.com');
-        console.log('   Password: admin123');
+        console.log('   Password: the SEED_PASSWORD value from .env');
 
         // Create sample student user
-        const studentPassword = await bcrypt.hash('student123', 10);
+        const studentPassword = await bcrypt.hash(require('./config/seedPassword'), 10);
         await connection.query(`
             INSERT INTO users (name, email, password, role) 
             VALUES ('Test Student', 'student@test.com', ?, 'student')
@@ -88,7 +88,7 @@ async function setupDatabase() {
         `, [studentPassword]);
         console.log('✅ Sample student user created');
         console.log('   Email: student@test.com');
-        console.log('   Password: student123');
+        console.log('   Password: the SEED_PASSWORD value from .env');
 
         console.log('\n🎉 Database setup completed successfully!');
         console.log('\nYou can now run: node server.js');

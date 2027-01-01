@@ -10,7 +10,7 @@ const db = require('./config/database');
 async function changeAdminPassword() {
     try {
         // NEW PASSWORD - Change this to whatever you want
-        const newPassword = 'admin123';  // ← CHANGE THIS
+        const newPassword = require('./config/seedPassword');
 
         console.log('🔐 Changing admin password...');
         console.log('📧 Admin email: admin@smartgriev.com');

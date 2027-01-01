@@ -1,7 +1,8 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 // Initialize Gemini AI with API key from environment
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || 'AIzaSyA4smzDrRzPW-S59aYkHryPrn0WlFvRqGc');
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 
 /**
  * 🤖 AI-POWERED PRIORITY DETECTION SERVICE
@@ -22,13 +23,14 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || 'AIzaSyA4smzD
  * @returns {Promise<Object>} Priority analysis result
  */
 async function analyzePriorityWithAI(category, description) {
+    if (!genAI) throw new Error('GEMINI_API_KEY is not set');
+
     try {
         console.log('🤖 Starting AI analysis...');
         console.log('📝 Category:', category);
         console.log('📝 Description:', description.substring(0, 100) + '...');
 
-        // Get Gemini Pro model
-        const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+        const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
 
         // Create AI prompt with clear instructions
         const prompt = `

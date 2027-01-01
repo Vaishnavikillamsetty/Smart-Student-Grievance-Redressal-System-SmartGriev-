@@ -16,7 +16,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
 });
 
 // Hash password
-const hashedPassword = bcrypt.hashSync('hod123', 10);
+const hashedPassword = bcrypt.hashSync(require('./config/seedPassword'), 10);
 
 const testAccounts = [
     ['HOD CSE', 'hod.cse@adityatekkali.edu.in', 'department_admin', null, 'CSE'],
@@ -54,7 +54,7 @@ stmt.finalize(() => {
     console.log('   - 6 HOD accounts');
     console.log('   - 1 Principal account');
     console.log('   - 6 Domain Admin accounts');
-    console.log('\n🔑 Password for all accounts: hod123');
+    console.log('\n🔑 Password for all accounts: the SEED_PASSWORD value from .env');
 
     db.close();
 });
