@@ -1,0 +1,33 @@
+# Hosting setup for Render, with a disk that keeps the database and uploads.
+# Nothing is deployed until you create a Blueprint from this file in the Render dashboard.
+# This uses a paid plan, because free services cannot have a disk.
+services:
+  - type: web
+    name: smartgriev
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: smartgriev-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.3
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/smartgriev.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_PASSWORD
+        sync: false # Password for the first staff accounts. Render asks you for it.
+      - key: GEMINI_API_KEY
+        sync: false # Render asks you for this. Never write it here.
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest

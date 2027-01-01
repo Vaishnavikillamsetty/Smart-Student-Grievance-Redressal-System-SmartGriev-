@@ -138,6 +138,17 @@ A comprehensive hierarchical grievance management system designed for educationa
 👉 https://smart-student-grievance-redressal-s.vercel.app/
 
 ---
+## 🚀 Hosting on Render
+
+`render.yaml` sets up the server and a 1 GB disk that keeps the database and uploads. It needs a paid Render plan, because free services cannot have a disk.
+
+1. In the Render dashboard, choose **New > Blueprint** and connect this repository.
+2. Enter `SEED_PASSWORD` (for the first staff accounts) and `GEMINI_API_KEY` when asked.
+3. Click **Deploy Blueprint**, then open `/api/health` on the new address. It should show `ok`.
+
+On Vercel, data is temporary and disappears when the server restarts.
+
+---
 ## 📦 Installation
 
 ### Prerequisites

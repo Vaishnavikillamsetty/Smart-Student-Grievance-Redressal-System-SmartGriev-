@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 const { UPLOAD_DIR } = require('./config/paths');
+const { ready } = require('./config/database');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,6 +21,16 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 const authRoutes = require('./routes/authRoutes');
 const grievanceRoutes = require('./routes/grievanceRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
+
+// The host checks this before sending visitors to a new version.
+app.get('/api/health', async (req, res) => {
+    try {
+        await ready;
+        res.json({ status: 'ok' });
+    } catch {
+        res.status(503).json({ status: 'database unavailable' });
+    }
+});
 
 // API Routes
 app.use('/api/auth', authRoutes);
