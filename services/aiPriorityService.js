@@ -5,7 +5,7 @@ const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GE
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 
 /**
- * 🤖 AI-POWERED PRIORITY DETECTION SERVICE
+ * AI-POWERED PRIORITY DETECTION SERVICE
  * 
  * This service uses Google Gemini AI to analyze student grievances
  * and intelligently assign priority levels based on:
@@ -26,9 +26,9 @@ async function analyzePriorityWithAI(category, description) {
     if (!genAI) throw new Error('GEMINI_API_KEY is not set');
 
     try {
-        console.log('🤖 Starting AI analysis...');
-        console.log('📝 Category:', category);
-        console.log('📝 Description:', description.substring(0, 100) + '...');
+        console.log('Starting AI analysis...');
+        console.log('Category:', category);
+        console.log('Description:', description.substring(0, 100) + '...');
 
         const model = genAI.getGenerativeModel({ model: GEMINI_MODEL });
 
@@ -69,13 +69,13 @@ Respond with ONLY valid JSON, no markdown formatting.
 `;
 
         // Call Gemini AI
-        console.log('🔄 Calling Gemini AI...');
+        console.log('Calling Gemini AI...');
         const result = await model.generateContent(prompt);
         const response = await result.response;
         const aiText = response.text();
 
-        console.log('✅ AI Response received');
-        console.log('📄 Raw AI response:', aiText);
+        console.log('AI Response received');
+        console.log('Raw AI response:', aiText);
 
         // Parse AI response
         let aiAnalysis;
@@ -87,16 +87,16 @@ Respond with ONLY valid JSON, no markdown formatting.
                 .trim();
 
             aiAnalysis = JSON.parse(cleanText);
-            console.log('✅ AI response parsed successfully');
+            console.log('AI response parsed successfully');
         } catch (parseError) {
-            console.error('❌ Failed to parse AI response:', parseError.message);
+            console.error('Failed to parse AI response:', parseError.message);
             throw new Error('AI response parsing failed');
         }
 
         // Validate priority value
         const validPriorities = ['HIGH', 'MEDIUM', 'LOW'];
         if (!validPriorities.includes(aiAnalysis.priority)) {
-            console.warn('⚠️ Invalid priority from AI:', aiAnalysis.priority);
+            console.warn('Invalid priority from AI:', aiAnalysis.priority);
             throw new Error('Invalid priority value from AI');
         }
 
@@ -114,11 +114,11 @@ Respond with ONLY valid JSON, no markdown formatting.
             timestamp: new Date().toISOString()
         };
 
-        console.log('🎯 Final AI Analysis:', finalResult);
+        console.log('Final AI Analysis:', finalResult);
         return finalResult;
 
     } catch (error) {
-        console.error('❌ AI Analysis Error:', error.message);
+        console.error('AI Analysis Error:', error.message);
         throw error; // Let the caller handle the error
     }
 }
@@ -160,7 +160,7 @@ function calculateDeadlineFromPriority(priority) {
  * @returns {Object} Priority analysis result
  */
 function detectPriorityWithKeywords(category, description) {
-    console.log('🔍 Using fallback keyword-based detection...');
+    console.log('Using fallback keyword-based detection...');
 
     const text = `${category} ${description}`.toLowerCase();
 

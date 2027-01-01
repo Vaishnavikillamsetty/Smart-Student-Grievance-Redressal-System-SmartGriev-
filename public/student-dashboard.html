@@ -5,425 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard - SmartGriev</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8175d'/%3E%3Cpath d='M5 15L27 6l-6 20-6-7z' fill='white'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/css/styles.css">
-    <style>
-        .dashboard {
-            min-height: 100vh;
-            padding: var(--spacing-lg);
-        }
-
-        .dashboard-header {
-            background: var(--bg-card);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            margin-bottom: var(--spacing-lg);
-            border: 1px solid var(--border);
-        }
-
-        .nav-tabs {
-            display: flex;
-            gap: var(--spacing-sm);
-            margin-bottom: var(--spacing-lg);
-            border-bottom: 2px solid var(--border);
-        }
-
-        .nav-tab {
-            padding: var(--spacing-sm) var(--spacing-md);
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-weight: 600;
-            border-bottom: 3px solid transparent;
-            transition: var(--transition);
-        }
-
-        .nav-tab.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 0.3s;
-        }
-
-        .grievance-card {
-            background: var(--bg-card);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-            margin-bottom: var(--spacing-md);
-            transition: var(--transition);
-        }
-
-        .grievance-card:hover {
-            transform: translateX(5px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .grievance-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: var(--spacing-sm);
-            flex-wrap: wrap;
-            gap: var(--spacing-sm);
-        }
-
-        .grievance-meta {
-            display: flex;
-            gap: var(--spacing-sm);
-            flex-wrap: wrap;
-            margin-top: var(--spacing-sm);
-        }
-
-        .deadline-warning {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid var(--danger);
-            padding: var(--spacing-sm);
-            border-radius: var(--radius-md);
-            color: var(--danger);
-            font-weight: 600;
-        }
-
-        .progress-tracker {
-            display: flex;
-            justify-content: space-between;
-            margin-top: var(--spacing-md);
-            position: relative;
-        }
-
-        .progress-step {
-            flex: 1;
-            text-align: center;
-            position: relative;
-        }
-
-        .progress-step::before {
-            content: '';
-            position: absolute;
-            top: 15px;
-            left: 50%;
-            width: 100%;
-            height: 3px;
-            background: var(--border);
-            z-index: 0;
-        }
-
-        .progress-step:first-child::before {
-            left: 50%;
-            width: 50%;
-        }
-
-        .progress-step:last-child::before {
-            width: 50%;
-        }
-
-        .progress-dot {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: var(--bg-secondary);
-            border: 3px solid var(--border);
-            margin: 0 auto var(--spacing-xs);
-            position: relative;
-            z-index: 1;
-        }
-
-        .progress-step.active .progress-dot {
-            background: var(--primary);
-            border-color: var(--primary);
-        }
-
-        .progress-step.completed .progress-dot {
-            background: var(--success);
-            border-color: var(--success);
-        }
-
-        /* Feedback Modal Styles */
-        .modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            backdrop-filter: blur(5px);
-        }
-
-        .modal.hidden {
-            display: none;
-        }
-
-        .modal-content {
-            background: var(--bg-card);
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-lg);
-            max-width: 500px;
-            width: 90%;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-xl);
-            animation: slideUp 0.3s ease-out;
-        }
-
-        @keyframes slideUp {
-            from {
-                transform: translateY(50px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        .star-rating {
-            display: flex;
-            justify-content: center;
-            gap: var(--spacing-sm);
-            margin: var(--spacing-lg) 0;
-            font-size: 2.5rem;
-        }
-
-        .star {
-            cursor: pointer;
-            transition: var(--transition);
-            filter: grayscale(100%);
-            opacity: 0.3;
-        }
-
-        .star:hover,
-        .star.active {
-            filter: grayscale(0%);
-            opacity: 1;
-            transform: scale(1.2);
-        }
-
-        .star.active {
-            animation: starPulse 0.3s ease-out;
-        }
-
-        @keyframes starPulse {
-            0% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.3);
-            }
-
-            100% {
-                transform: scale(1.2);
-            }
-        }
-
-        .feedback-btn {
-            margin-top: var(--spacing-md);
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            padding: var(--spacing-sm) var(--spacing-lg);
-            border-radius: var(--radius-md);
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .feedback-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .feedback-submitted {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid var(--success);
-            padding: var(--spacing-sm);
-            border-radius: var(--radius-md);
-            color: var(--success);
-            margin-top: var(--spacing-md);
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-sm);
-        }
-
-        /* Tracking Modal Styles */
-        .tracking-timeline {
-            margin-top: var(--spacing-lg);
-        }
-
-        .timeline-item {
-            position: relative;
-            padding-left: 40px;
-            padding-bottom: var(--spacing-lg);
-            border-left: 3px solid var(--border);
-        }
-
-        .timeline-item:last-child {
-            border-left-color: transparent;
-            padding-bottom: 0;
-        }
-
-        .timeline-dot {
-            position: absolute;
-            left: -9px;
-            top: 0;
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background: var(--primary);
-            border: 3px solid var(--bg-card);
-            box-shadow: 0 0 0 3px var(--primary);
-        }
-
-        .timeline-item.submitted .timeline-dot {
-            background: #3b82f6;
-            box-shadow: 0 0 0 3px #3b82f6;
-        }
-
-        .timeline-item.forwarded .timeline-dot {
-            background: #f59e0b;
-            box-shadow: 0 0 0 3px #f59e0b;
-        }
-
-        .timeline-item.current .timeline-dot {
-            background: #10b981;
-            box-shadow: 0 0 0 3px #10b981;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-        }
-
-        .timeline-content {
-            background: var(--bg-secondary);
-            padding: var(--spacing-md);
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border);
-        }
-
-        .timeline-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: var(--spacing-sm);
-            flex-wrap: wrap;
-            gap: var(--spacing-sm);
-        }
-
-        .timeline-action {
-            font-weight: 700;
-            color: var(--primary);
-            font-size: 1.1rem;
-        }
-
-        .timeline-time {
-            color: var(--text-muted);
-            font-size: 0.875rem;
-        }
-
-        .timeline-details {
-            margin-top: var(--spacing-sm);
-        }
-
-        .timeline-detail-row {
-            display: flex;
-            gap: var(--spacing-sm);
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .timeline-label {
-            font-weight: 600;
-            color: var(--text-muted);
-            min-width: 100px;
-        }
-
-        .timeline-value {
-            color: var(--text-primary);
-        }
-
-        .role-badge {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .role-badge.student {
-            background: rgba(59, 130, 246, 0.2);
-            color: #3b82f6;
-        }
-
-        .role-badge.department_admin {
-            background: rgba(139, 92, 246, 0.2);
-            color: #8b5cf6;
-        }
-
-        .role-badge.principal {
-            background: rgba(245, 158, 11, 0.2);
-            color: #f59e0b;
-        }
-
-        .role-badge.domain_admin {
-            background: rgba(16, 185, 129, 0.2);
-            color: #10b981;
-        }
-
-        .tracking-btn {
-            margin-top: var(--spacing-md);
-            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-            border: none;
-            padding: var(--spacing-sm) var(--spacing-lg);
-            border-radius: var(--radius-md);
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .tracking-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
-        }
-
-        .current-handler-box {
-            background: rgba(16, 185, 129, 0.1);
-            border: 2px solid #10b981;
-            padding: var(--spacing-md);
-            border-radius: var(--radius-md);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .current-handler-box h3 {
-            color: #10b981;
-            margin-bottom: var(--spacing-sm);
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-sm);
-        }
-    </style>
 </head>
 
 <body>
@@ -431,7 +15,7 @@
         <!-- Header -->
         <div class="dashboard-header flex-between">
             <div>
-                <h1>🎓 Student Dashboard</h1>
+                <h1>Student Dashboard</h1>
                 <p class="text-muted" id="welcomeText">Welcome back!</p>
             </div>
             <button class="btn btn-secondary" onclick="logout()">Logout</button>
@@ -470,7 +54,7 @@
                         <textarea class="form-textarea" id="description" required
                             placeholder="Describe your grievance in detail..."></textarea>
                         <small class="text-muted">
-                            💡 Tip: Keywords like "harassment", "safety", "exam", "marks" will affect priority
+                            Say what happened, where and when. Safety problems are handled first.
                         </small>
                     </div>
 
@@ -482,7 +66,7 @@
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             <input type="checkbox" id="anonymous">
-                            <span>Submit anonymously</span>
+                            <span>Submit anonymously. It goes to the principal without your name, so you will not be able to track it here.</span>
                         </label>
                     </div>
 
@@ -502,17 +86,17 @@
     <!-- Feedback Modal -->
     <div id="feedbackModal" class="modal hidden">
         <div class="modal-content">
-            <h2 style="margin-bottom: var(--spacing-sm);">⭐ Rate Your Experience</h2>
+            <h2 style="margin-bottom: var(--spacing-sm);">Rate Your Experience</h2>
             <p class="text-muted" style="margin-bottom: var(--spacing-lg);">
                 How satisfied are you with the resolution of your grievance?
             </p>
 
             <div class="star-rating" id="starRating">
-                <span class="star" data-rating="1" onclick="selectRating(1)">⭐</span>
-                <span class="star" data-rating="2" onclick="selectRating(2)">⭐</span>
-                <span class="star" data-rating="3" onclick="selectRating(3)">⭐</span>
-                <span class="star" data-rating="4" onclick="selectRating(4)">⭐</span>
-                <span class="star" data-rating="5" onclick="selectRating(5)">⭐</span>
+                <button type="button" class="star" data-rating="1" aria-label="1 out of 5" onclick="selectRating(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg></button>
+                <button type="button" class="star" data-rating="2" aria-label="2 out of 5" onclick="selectRating(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg></button>
+                <button type="button" class="star" data-rating="3" aria-label="3 out of 5" onclick="selectRating(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg></button>
+                <button type="button" class="star" data-rating="4" aria-label="4 out of 5" onclick="selectRating(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg></button>
+                <button type="button" class="star" data-rating="5" aria-label="5 out of 5" onclick="selectRating(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg></button>
             </div>
 
             <p id="ratingText" class="text-center text-muted"
@@ -543,7 +127,7 @@
     <div id="trackingModal" class="modal hidden">
         <div class="modal-content" style="max-width: 700px;">
             <h2 style="margin-bottom: var(--spacing-sm); display: flex; align-items: center; gap: var(--spacing-sm);">
-                📍 Grievance Tracking
+                Grievance Tracking
             </h2>
             <p class="text-muted" style="margin-bottom: var(--spacing-lg);">
                 Track the complete journey of your grievance
@@ -560,6 +144,8 @@
             </div>
         </div>
     </div>
+
+    <script src="/js/ui.js"></script>
 
     <script>
         const API_URL = '/api';
@@ -625,10 +211,10 @@
                 }
 
                 successDiv.innerHTML = `
-                    ✅ Grievance submitted successfully!<br>
+                    Grievance submitted successfully!<br>
                     <strong>Priority:</strong> ${data.priority} | 
                     <strong>Deadline:</strong> ${new Date(data.deadline).toLocaleDateString()}<br>
-                    <small>${data.reason}</small>
+                    <small>${esc(data.reason)}</small>
                 `;
                 successDiv.classList.remove('hidden');
                 errorDiv.classList.add('hidden');
@@ -670,7 +256,7 @@
                 container.innerHTML = data.grievances.map(g => createGrievanceCard(g)).join('');
 
             } catch (error) {
-                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+                container.innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`;
             }
         }
 
@@ -687,32 +273,32 @@
                 <div class="grievance-card">
                     <div class="grievance-header">
                         <div>
-                            <h3>${grievance.category}</h3>
+                            <h3>${esc(grievance.category)}</h3>
                             <p class="text-muted">ID: #${grievance.id}</p>
                         </div>
                         <div style="text-align: right;">
                             <span class="badge badge-${grievance.priority.toLowerCase()}">${grievance.priority}</span>
-                            <span class="badge badge-${status.toLowerCase()}">${status}</span>
+                            <span class="badge badge-${status.toLowerCase()}">${status.replace('_', ' ')}</span>
                         </div>
                     </div>
                     
-                    <p>${grievance.description}</p>
+                    <p>${esc(grievance.description)}</p>
                     
-                    ${grievance.image_url ? `<img src="${grievance.image_url}" style="max-width: 200px; border-radius: var(--radius-md); margin-top: var(--spacing-sm);">` : ''}
+                    ${grievance.image_url ? `<img loading="lazy" src="${esc(grievance.image_url)}" class="evidence">` : ''}
                     
                     <div class="grievance-meta">
-                        <span class="text-muted">📅 Submitted: ${new Date(grievance.created_at).toLocaleDateString()}</span>
-                        <span class="text-muted">⏰ Deadline: ${deadline.toLocaleDateString()}</span>
-                        ${grievance.assigned_department ? `<span class="text-muted">🏢 ${grievance.assigned_department}</span>` : ''}
+                        <span class="text-muted">Submitted: ${new Date(grievance.created_at).toLocaleDateString()}</span>
+                        <span class="text-muted">Deadline: ${deadline.toLocaleDateString()}</span>
+                        ${grievance.assigned_department ? `<span class="text-muted">${esc(grievance.assigned_department)}</span>` : ''}
                     </div>
                     
                     ${isOverdue ? `
                         <div class="deadline-warning mt-2">
-                            ⚠️ OVERDUE - Escalated to ${grievance.escalation_level || 'Department'}
+                            OVERDUE - Escalated to ${esc(grievance.escalation_level || 'Department')}
                         </div>
                     ` : daysLeft <= 2 && status !== 'RESOLVED' ? `
                         <div class="alert alert-warning mt-2">
-                            ⏰ ${daysLeft} day(s) left until deadline
+                            ${daysLeft} day(s) left until deadline
                         </div>
                     ` : ''}
                     
@@ -734,24 +320,24 @@
                     ${isResolved && grievance.resolution ? `
                         <div style="background: rgba(34, 197, 94, 0.1); border: 2px solid var(--success); padding: var(--spacing-md); border-radius: var(--radius-md); margin-top: var(--spacing-md);">
                             <h4 style="color: var(--success); margin-bottom: var(--spacing-sm); display: flex; align-items: center; gap: var(--spacing-sm);">
-                                ✅ Resolution
+                                Resolution
                             </h4>
-                            <p style="margin: 0; color: var(--text-primary);">${grievance.resolution}</p>
+                            <p style="margin: 0; color: var(--text-primary);">${esc(grievance.resolution)}</p>
                             ${grievance.resolved_at ? `<p style="margin-top: var(--spacing-sm); font-size: 0.875rem; color: var(--text-muted);">Resolved on: ${new Date(grievance.resolved_at).toLocaleString()}</p>` : ''}
                         </div>
                     ` : ''}
                     
                     <button class="tracking-btn" onclick="openTrackingModal(${grievance.id})">
-                        📍 View Tracking History
+                        View Tracking History
                     </button>
                     
                     ${isResolved ? (hasFeedback ? `
                         <div class="feedback-submitted">
-                            ✅ Feedback submitted - Thank you!
+                            Feedback submitted - Thank you!
                         </div>
                     ` : `
                         <button class="feedback-btn" onclick="openFeedbackModal(${grievance.id})">
-                            ⭐ Give Feedback
+                            Give Feedback
                         </button>
                     `) : ''}
                 </div>
@@ -803,11 +389,11 @@
 
             // Update text
             const ratingTexts = {
-                1: '⭐ Poor',
-                2: '⭐⭐ Fair',
-                3: '⭐⭐⭐ Good',
-                4: '⭐⭐⭐⭐ Very Good',
-                5: '⭐⭐⭐⭐⭐ Excellent'
+                1: 'Poor',
+                2: 'Fair',
+                3: 'Good',
+                4: 'Very Good',
+                5: 'Excellent'
             };
             document.getElementById('ratingText').textContent = ratingTexts[rating];
         }
@@ -852,7 +438,7 @@
                 closeFeedbackModal();
 
                 // Show success message
-                alert('✅ Thank you for your feedback!');
+                alert('Thank you for your feedback!');
 
                 // Reload grievances to show updated status
                 loadMyGrievances();
@@ -900,7 +486,7 @@
                 content.innerHTML = `
                     <div class="alert alert-error">
                         <strong>Error loading tracking history</strong><br>
-                        ${error.message}<br><br>
+                        ${esc(error.message)}<br><br>
                         <small>Please refresh the page and try again.</small>
                     </div>
                 `;
@@ -921,60 +507,52 @@
                 'domain_admin': 'Domain Admin'
             };
 
-            const actionIcons = {
-                'SUBMITTED': '📝',
-                'FORWARDED': '➡️',
-                'STATUS_UPDATED': '🔄',
-                'RESOLVED': '✅'
-            };
-
-            let html = `
+            let html = journey(currentHandler.role, currentHandler.status) + `
                 <div class="current-handler-box">
-                    <h3>🎯 Currently With</h3>
+                    <h3>Currently With</h3>
                     <div class="timeline-detail-row">
                         <span class="timeline-label">Handler:</span>
                         <span class="timeline-value">
                             <span class="role-badge ${currentHandler.role}">${roleNames[currentHandler.role] || currentHandler.role}</span>
-                            ${currentHandler.email ? `<br><small>${currentHandler.email}</small>` : ''}
+                            ${currentHandler.email ? `<br><small>${esc(currentHandler.email)}</small>` : ''}
                         </span>
                     </div>
                     <div class="timeline-detail-row">
                         <span class="timeline-label">Status:</span>
                         <span class="timeline-value">
-                            <span class="badge badge-${currentHandler.status.toLowerCase()}">${currentHandler.status}</span>
+                            <span class="badge badge-${currentHandler.status.toLowerCase()}">${currentHandler.status.replace('_', ' ')}</span>
                         </span>
                     </div>
                 </div>
 
-                <h3 style="margin-bottom: var(--spacing-md);">📜 Complete History</h3>
+                <h3 style="margin-bottom: var(--spacing-md);">Complete History</h3>
                 <div class="tracking-timeline">
             `;
 
             history.forEach((item, index) => {
                 const isLast = index === history.length - 1;
                 const actionType = item.action.toLowerCase();
-                const icon = actionIcons[item.action] || '📌';
 
                 html += `
                     <div class="timeline-item ${actionType} ${isLast ? 'current' : ''}">
                         <div class="timeline-dot"></div>
                         <div class="timeline-content">
                             <div class="timeline-header">
-                                <div class="timeline-action">${icon} ${item.action.replace('_', ' ')}</div>
+                                <div class="timeline-action">${item.action.replaceAll('_', ' ')}</div>
                                 <div class="timeline-time">${new Date(item.created_at).toLocaleString()}</div>
                             </div>
                             <div class="timeline-details">
                                 <div class="timeline-detail-row">
                                     <span class="timeline-label">Performed By:</span>
                                     <span class="timeline-value">
-                                        ${item.performed_by}
+                                        ${esc(item.performed_by)}
                                         <span class="role-badge ${item.performed_by_role}">${roleNames[item.performed_by_role] || item.performed_by_role}</span>
                                     </span>
                                 </div>
                                 ${item.remarks ? `
                                     <div class="timeline-detail-row">
                                         <span class="timeline-label">Remarks:</span>
-                                        <span class="timeline-value">${item.remarks}</span>
+                                        <span class="timeline-value">${esc(item.remarks)}</span>
                                     </div>
                                 ` : ''}
                             </div>

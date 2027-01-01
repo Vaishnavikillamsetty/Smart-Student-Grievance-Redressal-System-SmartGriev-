@@ -5,242 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Domain Admin Dashboard - SmartGriev</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8175d'/%3E%3Cpath d='M5 15L27 6l-6 20-6-7z' fill='white'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/css/styles.css">
-    <style>
-        .dashboard-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: var(--spacing-xl);
-        }
-
-        .dashboard-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-xl);
-            flex-wrap: wrap;
-            gap: var(--spacing-md);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: var(--spacing-lg);
-            margin-bottom: var(--spacing-xl);
-        }
-
-        .stat-card {
-            background: var(--bg-card);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-        }
-
-        .stat-card h3 {
-            color: var(--text-muted);
-            font-size: 0.875rem;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        .grievances-section {
-            background: var(--bg-card);
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .grievance-card {
-            background: var(--bg-primary);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border);
-            margin-bottom: var(--spacing-md);
-            transition: var(--transition);
-        }
-
-        .grievance-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        .grievance-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: var(--spacing-md);
-        }
-
-        .badge {
-            padding: 0.25rem 0.75rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.875rem;
-            font-weight: 600;
-        }
-
-        .badge-high {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
-        }
-
-        .badge-medium {
-            background: rgba(251, 191, 36, 0.2);
-            color: #fbbf24;
-        }
-
-        .badge-low {
-            background: rgba(34, 197, 94, 0.2);
-            color: #22c55e;
-        }
-
-        .badge-pending {
-            background: rgba(59, 130, 246, 0.2);
-            color: #3b82f6;
-        }
-
-        .badge-in_progress {
-            background: rgba(251, 191, 36, 0.2);
-            color: #fbbf24;
-        }
-
-        .badge-resolved {
-            background: rgba(34, 197, 94, 0.2);
-            color: #22c55e;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: var(--spacing-xl);
-            color: var(--text-muted);
-        }
-
-        .empty-state-icon {
-            font-size: 4rem;
-            margin-bottom: var(--spacing-md);
-        }
-
-        /* Modal Styles */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: var(--bg-card);
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-lg);
-            max-width: 600px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .modal-header h2 {
-            margin: 0;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--text-muted);
-            padding: 0.5rem;
-        }
-
-        .close-btn:hover {
-            color: var(--text-primary);
-        }
-
-        .form-group {
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: var(--spacing-sm);
-            font-weight: 600;
-        }
-
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: var(--spacing-md);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: inherit;
-        }
-
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: var(--spacing-md);
-            justify-content: flex-end;
-            margin-top: var(--spacing-lg);
-        }
-
-        .detail-row {
-            margin-bottom: var(--spacing-md);
-            padding-bottom: var(--spacing-md);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-
-        .detail-label {
-            font-weight: 600;
-            color: var(--text-muted);
-            font-size: 0.875rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .detail-value {
-            color: var(--text-primary);
-        }
-    </style>
 </head>
 
 <body>
@@ -248,7 +15,7 @@
         <!-- Header -->
         <div class="dashboard-header">
             <div>
-                <h1 id="dashboardTitle">🔧 Domain Admin Dashboard</h1>
+                <h1 id="dashboardTitle">Domain Admin Dashboard</h1>
                 <p class="text-muted" id="dashboardSubtitle">Assigned Grievances</p>
             </div>
             <div class="user-info">
@@ -281,12 +48,12 @@
         <div class="grievances-section">
             <div class="section-header">
                 <h2>Assigned Grievances</h2>
-                <button class="btn btn-primary" onclick="loadGrievances()">🔄 Refresh</button>
+                <button class="btn btn-primary" onclick="loadGrievances()">Refresh</button>
             </div>
 
             <div id="grievancesList">
                 <div class="empty-state">
-                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-icon" aria-hidden="true"></div>
                     <h3>Loading grievances...</h3>
                     <p>Please wait while we fetch your assigned grievances.</p>
                 </div>
@@ -310,6 +77,10 @@
                     <option value="resolved">Resolved</option>
                 </select>
             </div>
+            <div class="form-group">
+                <label for="solutionNote">What was done? The student sees this once it is resolved.</label>
+                <textarea id="solutionNote"></textarea>
+            </div>
             <div class="modal-actions">
                 <button class="btn btn-secondary" onclick="closeModal('viewModal')">Cancel</button>
                 <button class="btn btn-primary" onclick="updateStatus()">Update Status</button>
@@ -321,7 +92,7 @@
     <div id="forwardModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>📤 Send Solution</h2>
+                <h2>Send Solution</h2>
                 <button class="close-btn" onclick="closeModal('forwardModal')">&times;</button>
             </div>
             <div class="form-group">
@@ -345,10 +116,12 @@
             </div>
             <div class="modal-actions">
                 <button class="btn btn-secondary" onclick="closeModal('forwardModal')">Cancel</button>
-                <button class="btn btn-primary" onclick="submitForward()">📤 Send Solution</button>
+                <button class="btn btn-primary" onclick="submitForward()">Send Solution</button>
             </div>
         </div>
     </div>
+
+    <script src="/js/ui.js"></script>
 
     <script>
         // Check authentication
@@ -364,8 +137,8 @@
         }
 
         // Set dashboard title based on user email
-        const domainName = user.email.split('@')[0].split('.')[0].toUpperCase();
-        document.getElementById('dashboardTitle').textContent = `🔧 ${domainName} Admin Dashboard`;
+        const domainName = (user.email || '').split('@')[0].split('.')[0].replace(/^it$/, 'IT').replace(/^./, (c) => c.toUpperCase());
+        document.getElementById('dashboardTitle').textContent = `${domainName} Admin Dashboard`;
         document.getElementById('dashboardSubtitle').textContent = `${domainName} Department Grievances`;
         document.getElementById('userName').textContent = user.name || user.email;
 
@@ -396,7 +169,7 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to fetch grievances');
+                    throw new Error((await response.json().catch(() => ({}))).error || 'Failed to fetch grievances');
                 }
 
                 const data = await response.json();
@@ -415,7 +188,7 @@
                 if (grievances.length === 0) {
                     grievancesList.innerHTML = `
                         <div class="empty-state">
-                            <div class="empty-state-icon">📭</div>
+                            <div class="empty-state-icon" aria-hidden="true"></div>
                             <h3>No Assigned Grievances</h3>
                             <p>Grievances assigned to you will appear here.</p>
                         </div>
@@ -425,27 +198,27 @@
                         <div class="grievance-card">
                             <div class="grievance-header">
                                 <div>
-                                    <h3>${g.category}</h3>
+                                    <h3>${esc(g.category)}</h3>
                                     <p class="text-muted">
-                                        Student: ${g.student_name} ${g.student_roll_number !== 'Anonymous' ? `(${g.student_roll_number})` : ''}
+                                        Student: ${esc(g.student_name)} ${g.student_roll_number !== 'Anonymous' ? `(${esc(g.student_roll_number)})` : ''}
                                     </p>
                                     <p class="text-muted" style="font-size: 0.875rem;">
-                                        Department: ${g.department || 'N/A'} | Forwarded by: ${g.forwarded_by || 'N/A'}
+                                        Department: ${esc(g.department || 'N/A')} | Forwarded by: ${esc(g.forwarded_by || 'N/A')}
                                     </p>
                                     <p class="text-muted" style="font-size: 0.875rem;">
                                         Submitted: ${new Date(g.created_at).toLocaleDateString()}
                                     </p>
                                 </div>
                                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                    <span class="badge badge-${g.priority}">${g.priority.toUpperCase()}</span>
-                                    <span class="badge badge-${g.status}">${g.status.toUpperCase()}</span>
+                                    <span class="badge badge-${g.priority.toLowerCase()}">${esc(g.priority)}</span>
+                                    <span class="badge badge-${g.status}">${g.status.replace('_', ' ')}</span>
                                 </div>
                             </div>
-                            <p>${g.description}</p>
-                            ${g.image_url ? `<img src="${g.image_url}" alt="Grievance image" style="max-width: 200px; border-radius: var(--radius-md); margin-top: var(--spacing-md);">` : ''}
+                            <p>${esc(g.description)}</p>
+                            ${g.image_url ? `<img loading="lazy" src="${esc(g.image_url)}" alt="Grievance image" class="evidence">` : ''}
                             <div style="margin-top: var(--spacing-md); display: flex; gap: var(--spacing-sm);">
                                 <button class="btn btn-primary" onclick="viewDetails(${g.id})">View Details</button>
-                                ${g.status !== 'resolved' ? `<button class="btn btn-secondary" onclick="forwardBack(${g.id})">📤 Send Solution</button>` : ''}
+                                ${g.status !== 'resolved' ? `<button class="btn btn-secondary" onclick="forwardBack(${g.id})">Send Solution</button>` : ''}
                             </div>
                         </div>
                     `).join('');
@@ -455,9 +228,9 @@
                 console.error('Error loading grievances:', error);
                 grievancesList.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon">❌</div>
+                        <div class="empty-state-icon" aria-hidden="true"></div>
                         <h3>Error Loading Grievances</h3>
-                        <p>${error.message}</p>
+                        <p>${esc(error.message)}</p>
                     </div>
                 `;
             }
@@ -480,26 +253,26 @@
                 </div>
                 <div class="detail-row">
                     <div class="detail-label">Category</div>
-                    <div class="detail-value">${grievance.category}</div>
+                    <div class="detail-value">${esc(grievance.category)}</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-label">Student</div>
-                    <div class="detail-value">${grievance.student_name} ${grievance.student_roll_number !== 'Anonymous' ? `(${grievance.student_roll_number})` : ''}</div>
+                    <div class="detail-value">${esc(grievance.student_name)} ${grievance.student_roll_number !== 'Anonymous' ? `(${esc(grievance.student_roll_number)})` : ''}</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-label">Description</div>
-                    <div class="detail-value">${grievance.description}</div>
+                    <div class="detail-value">${esc(grievance.description)}</div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-label">Priority</div>
                     <div class="detail-value">
-                        <span class="badge badge-${grievance.priority}">${grievance.priority.toUpperCase()}</span>
+                        <span class="badge badge-${grievance.priority.toLowerCase()}">${esc(grievance.priority)}</span>
                     </div>
                 </div>
                 <div class="detail-row">
                     <div class="detail-label">Current Status</div>
                     <div class="detail-value">
-                        <span class="badge badge-${grievance.status}">${grievance.status.toUpperCase()}</span>
+                        <span class="badge badge-${grievance.status}">${grievance.status.replace('_', ' ')}</span>
                     </div>
                 </div>
                 <div class="detail-row">
@@ -510,6 +283,7 @@
 
             document.getElementById('grievanceDetails').innerHTML = detailsHTML;
             document.getElementById('statusSelect').value = grievance.status;
+            document.getElementById('solutionNote').value = '';
 
             openModal('viewModal');
         }
@@ -525,11 +299,11 @@
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ status: newStatus })
+                    body: JSON.stringify({ status: newStatus, remarks: document.getElementById('solutionNote').value })
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to update status');
+                    throw new Error((await response.json().catch(() => ({}))).error || 'Failed to update status');
                 }
 
                 alert('Status updated successfully!');
@@ -571,11 +345,11 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to forward grievance');
+                    throw new Error((await response.json().catch(() => ({}))).error || 'Failed to forward grievance');
                 }
 
                 const data = await response.json();
-                alert(`✅ ${data.message}\nForwarded to: ${data.forwardedTo}`);
+                alert(`${data.message}\nForwarded to: ${data.forwardedTo}`);
                 closeModal('forwardModal');
                 loadGrievances();
 

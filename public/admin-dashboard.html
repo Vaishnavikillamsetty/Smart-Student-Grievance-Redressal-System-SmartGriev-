@@ -5,108 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - SmartGriev</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8175d'/%3E%3Cpath d='M5 15L27 6l-6 20-6-7z' fill='white'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/css/styles.css">
-    <style>
-        .dashboard {
-            min-height: 100vh;
-            padding: var(--spacing-lg);
-        }
-
-        .dashboard-header {
-            background: var(--bg-card);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            margin-bottom: var(--spacing-lg);
-            border: 1px solid var(--border);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--spacing-md);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .stat-card {
-            background: var(--bg-card);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-            text-align: center;
-        }
-
-        .stat-card.overdue {
-            border-color: var(--danger);
-            background: rgba(239, 68, 68, 0.05);
-        }
-
-        .stat-card.high-priority {
-            border-color: var(--warning);
-            background: rgba(245, 158, 11, 0.05);
-        }
-
-        .filters {
-            background: var(--bg-card);
-            padding: var(--spacing-md);
-            border-radius: var(--radius-lg);
-            margin-bottom: var(--spacing-lg);
-            border: 1px solid var(--border);
-            display: flex;
-            gap: var(--spacing-md);
-            flex-wrap: wrap;
-        }
-
-        .grievance-card {
-            background: var(--bg-card);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-            margin-bottom: var(--spacing-md);
-        }
-
-        .grievance-card.overdue {
-            border-left: 4px solid var(--danger);
-            background: rgba(239, 68, 68, 0.05);
-        }
-
-        .grievance-card.high-priority {
-            border-left: 4px solid var(--warning);
-        }
-
-        .grievance-actions {
-            display: flex;
-            gap: var(--spacing-sm);
-            margin-top: var(--spacing-md);
-            flex-wrap: wrap;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: var(--bg-card);
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-xl);
-            max-width: 500px;
-            width: 90%;
-            border: 1px solid var(--border);
-        }
-    </style>
 </head>
 
 <body>
@@ -114,11 +15,11 @@
         <!-- Header -->
         <div class="dashboard-header flex-between">
             <div>
-                <h1>👨‍💼 Admin Dashboard</h1>
+                <h1>Admin Dashboard</h1>
                 <p class="text-muted">Manage and track all grievances</p>
             </div>
             <div style="display: flex; gap: var(--spacing-md);">
-                <button class="btn btn-primary" onclick="window.location.href='/user-management.html'">👥 User
+                <button class="btn btn-primary" onclick="window.location.href='/user-management.html'">User
                     Management</button>
                 <button class="btn btn-secondary" onclick="logout()">Logout</button>
             </div>
@@ -225,6 +126,8 @@
         </div>
     </div>
 
+    <script src="/js/ui.js"></script>
+
     <script>
         const API_URL = '/api';
         let allGrievances = [];
@@ -288,7 +191,7 @@
                 renderGrievances();
 
             } catch (error) {
-                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+                container.innerHTML = `<div class="alert alert-error">${esc(error.message)}</div>`;
             }
         }
 
@@ -315,10 +218,10 @@
                 <div class="grievance-card ${isOverdue ? 'overdue' : ''} ${isHighPriority ? 'high-priority' : ''}">
                     <div class="flex-between mb-2">
                         <div>
-                            <h3>${grievance.category} - #${grievance.id}</h3>
+                            <h3>${esc(grievance.category)} - #${grievance.id}</h3>
                             <p class="text-muted">
-                                ${grievance.is_anonymous ? '👤 Anonymous Submission' : `👤 ${grievance.student_name || 'N/A'} ${grievance.student_roll_number ? `(${grievance.student_roll_number})` : ''}`}
-                                ${!grievance.is_anonymous && grievance.student_email ? `<br>📧 ${grievance.student_email}` : ''}
+                                ${grievance.is_anonymous ? 'Anonymous Submission' : `${esc(grievance.student_name || 'N/A')} ${grievance.student_roll_number ? `(${esc(grievance.student_roll_number)})` : ''}`}
+                                ${!grievance.is_anonymous && grievance.student_email ? `<br>${esc(grievance.student_email)}` : ''}
                             </p>
                         </div>
                         <div style="text-align: right;">
@@ -327,24 +230,24 @@
                         </div>
                     </div>
                     
-                    <p>${grievance.description}</p>
+                    <p>${esc(grievance.description)}</p>
                     
-                    ${grievance.image_url ? `<img src="${grievance.image_url}" style="max-width: 200px; border-radius: var(--radius-md); margin-top: var(--spacing-sm);">` : ''}
+                    ${grievance.image_url ? `<img loading="lazy" src="${esc(grievance.image_url)}" class="evidence">` : ''}
                     
                     <div class="flex gap-2 mt-2" style="flex-wrap: wrap;">
-                        <span class="text-muted">📅 ${new Date(grievance.created_at).toLocaleDateString()}</span>
-                        <span class="text-muted">⏰ Deadline: ${deadline.toLocaleDateString()}</span>
-                        ${grievance.assigned_department ? `<span class="text-muted">🏢 ${grievance.assigned_department}</span>` : '<span class="text-warning">⚠️ Not Assigned</span>'}
+                        <span class="text-muted">${new Date(grievance.created_at).toLocaleDateString()}</span>
+                        <span class="text-muted">Deadline: ${deadline.toLocaleDateString()}</span>
+                        ${grievance.assigned_department ? `<span class="text-muted">${esc(grievance.assigned_department)}</span>` : '<span class="text-warning">Not Assigned</span>'}
                     </div>
                     
                     ${isOverdue ? `
                         <div class="alert alert-error mt-2">
-                            🚨 OVERDUE - Escalated to ${grievance.escalation_level || 'Department'}
+                            OVERDUE - Escalated to ${esc(grievance.escalation_level || 'Department')}
                         </div>
                     ` : ''}
                     
                     <div class="grievance-actions">
-                        <button class="btn btn-primary btn-sm" onclick="openUpdateModal(${grievance.id}, '${status}', '${grievance.assigned_department || ''}')">
+                        <button class="btn btn-primary btn-sm" data-department="${esc(grievance.assigned_department || '')}" onclick="openUpdateModal(${grievance.id}, '${status}', this.dataset.department)">
                             Update Status
                         </button>
                         ${status !== 'RESOLVED' ? `

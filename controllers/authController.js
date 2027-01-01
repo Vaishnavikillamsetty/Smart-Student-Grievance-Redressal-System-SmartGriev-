@@ -24,85 +24,85 @@ exports.register = async (req, res) => {
         // Staff accounts are created on the server (see SEED_PASSWORD in .env.example).
         const role = 'student';
 
-        console.log('📝 Registration attempt:', { name, roll_number, email, department, role });
 
-        // ✅ STEP 1: Check all required fields
+
+        // STEP 1: Check all required fields
         if (!name || !email || !password) {
-            console.log('❌ Validation failed: Missing fields');
+            console.log('Validation failed: Missing fields');
             return res.status(400).json({
                 success: false,
                 message: 'All fields are required'
             });
         }
 
-        // ✅ STEP 1.5: Check department for students
+        // STEP 1.5: Check department for students
         if (!department) {
-            console.log('❌ Validation failed: Missing department');
+            console.log('Validation failed: Missing department');
             return res.status(400).json({
                 success: false,
                 message: 'Department is required for students'
             });
         }
 
-        // ✅ STEP 2: STRICT COLLEGE EMAIL VALIDATION
+        // STEP 2: STRICT COLLEGE EMAIL VALIDATION
         // Only allow @adityatekkali.edu.in emails for students
         const isCollegeEmail = email.toLowerCase().endsWith('@adityatekkali.edu.in');
 
         if (!isCollegeEmail) {
-            console.log('❌ Email validation failed: Not a college email');
+            console.log('Email validation failed: Not a college email');
             return res.status(400).json({
                 success: false,
                 message: 'Only Aditya Tekkali college email IDs are allowed (@adityatekkali.edu.in)'
             });
         }
 
-        // ✅ STEP 3: Check if email already exists
-        console.log('🔍 Checking if user exists...');
+        // STEP 3: Check if email already exists
+        console.log('Checking if user exists...');
         const [existingUser] = await db.query(
             'SELECT id FROM users WHERE email = ?',
             [email]
         );
 
         if (existingUser.length > 0) {
-            console.log('❌ User already exists:', email);
+
             return res.status(400).json({
                 success: false,
                 message: 'Email already registered. Please login instead.'
             });
         }
 
-        // ✅ STEP 4: Password length validation
+        // STEP 4: Password length validation
         if (password.length < 6) {
-            console.log('❌ Password too short');
+            console.log('Password too short');
             return res.status(400).json({
                 success: false,
                 message: 'Password must be at least 6 characters long'
             });
         }
 
-        // ✅ STEP 5: Confirm password validation (backend double-check)
+        // STEP 5: Confirm password validation (backend double-check)
         if (confirmPassword && password !== confirmPassword) {
-            console.log('❌ Passwords do not match');
+            console.log('Passwords do not match');
             return res.status(400).json({
                 success: false,
                 message: 'Passwords do not match'
             });
         }
 
-        // ✅ STEP 6: Hash password
-        console.log('🔐 Hashing password...');
+        // STEP 6: Hash password
+        console.log('Hashing password...');
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // ✅ STEP 7: Insert user into database
-        console.log('💾 Inserting user into database...');
+        // STEP 7: Insert user into database
+        console.log('Inserting user into database...');
         const [result] = await db.query(
             'INSERT INTO users (name, roll_number, email, department, password, role, active_status) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [name, roll_number || null, email, department || null, hashedPassword, role, 1]
         );
 
-        console.log('✅ User registered successfully:', result.insertId);
+        console.log('User registered successfully:', result.insertId);
 
-        // ✅ SUCCESS RESPONSE
+        // SUCCESS RESPONSE
         res.status(201).json({
             success: true,
             message: 'Registration successful! Please login.',
@@ -110,7 +110,7 @@ exports.register = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('❌ Register error:', error);
+        console.error('Register error:', error);
 
         // Show detailed error message
         let errorMessage = 'Registration failed. Please try again.';
@@ -118,8 +118,6 @@ exports.register = async (req, res) => {
         // Check for specific SQLite errors
         if (error.message && error.message.includes('UNIQUE constraint failed')) {
             errorMessage = 'Email already registered. Please login instead.';
-        } else if (error.message) {
-            errorMessage = error.message;
         }
 
         res.status(500).json({

@@ -23,9 +23,9 @@ const ready = (async () => {
     await run('PRAGMA busy_timeout = 5000;');
     await prepareDatabase(run, all);
     isConnected = true;
-    console.log('✅ Database connected successfully (SQLite)');
+    console.log('Database connected successfully (SQLite)');
 })();
-ready.catch((error) => console.error('❌ Database connection failed:', error.message));
+ready.catch((error) => console.error('Database connection failed:', error.message));
 
 const runAsync = async (sql, params) => {
     await ready;

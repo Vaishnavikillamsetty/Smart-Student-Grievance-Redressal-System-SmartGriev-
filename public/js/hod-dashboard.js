@@ -29,19 +29,19 @@ function viewDetails(id) {
         </div>
         <div class="detail-row">
             <div class="detail-label">Category</div>
-            <div class="detail-value">${grievance.category}</div>
+            <div class="detail-value">${esc(grievance.category)}</div>
         </div>
         <div class="detail-row">
             <div class="detail-label">Student</div>
-            <div class="detail-value">${grievance.student_name} ${grievance.student_roll_number !== 'Anonymous' ? `(${grievance.student_roll_number})` : ''}</div>
+            <div class="detail-value">${esc(grievance.student_name)} ${grievance.student_roll_number !== 'Anonymous' ? `(${esc(grievance.student_roll_number)})` : ''}</div>
         </div>
         <div class="detail-row">
             <div class="detail-label">Email</div>
-            <div class="detail-value">${grievance.student_email}</div>
+            <div class="detail-value">${esc(grievance.student_email)}</div>
         </div>
         <div class="detail-row">
             <div class="detail-label">Description</div>
-            <div class="detail-value">${grievance.description}</div>
+            <div class="detail-value">${esc(grievance.description)}</div>
         </div>
         <div class="detail-row">
             <div class="detail-label">Priority</div>
@@ -69,7 +69,7 @@ function viewDetails(id) {
         <div class="detail-row">
             <div class="detail-label">Attachment</div>
             <div class="detail-value">
-                <img src="${grievance.image_url}" alt="Grievance image" style="max-width: 100%; border-radius: var(--radius-md);">
+                <img loading="lazy" src="${esc(grievance.image_url)}" alt="Grievance image" class="evidence">
             </div>
         </div>
         ` : ''}

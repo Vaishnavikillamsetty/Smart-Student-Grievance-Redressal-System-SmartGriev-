@@ -3,17 +3,45 @@ const { assignPriority, isOverdue, getEscalationLevel } = require('../utils/prio
 const { analyzePriorityWithAI, detectPriorityWithKeywords } = require('../services/aiPriorityService');
 
 /** Students see this entry as the resolution of their grievance. */
-const logResolved = (grievanceId, user) => db.query(
+const logResolved = (grievanceId, user, remarks) => db.query(
     `INSERT INTO grievance_history (grievance_id, action, performed_by, performed_by_role, remarks)
-     VALUES (?, 'RESOLVED', ?, ?, 'Marked as resolved')`,
-    [grievanceId, user.email, user.role]
+     VALUES (?, 'RESOLVED', ?, ?, ?)`,
+    [grievanceId, user.email, user.role, remarks || 'Marked as resolved']
 );
+
+/**
+ * Finds a grievance this person is allowed to work on, or sends the error and returns null.
+ * Admins can open all of them, HODs their department's, the principal those that reached them,
+ * and domain admins the ones assigned to them.
+ */
+const findForStaff = async (req, res) => {
+    const [[grievance]] = await db.query('SELECT * FROM grievances WHERE id = ?', [req.params.id]);
+    if (!grievance) {
+        res.status(404).json({ error: 'Grievance not found' });
+        return null;
+    }
+
+    const { role, email, id } = req.user;
+    let allowed = role === 'admin' || role === 'super_admin';
+    if (role === 'principal') allowed = grievance.current_handler_role === 'principal' || Boolean(grievance.assigned_domain);
+    if (role === 'domain_admin') allowed = grievance.current_handler_email === email;
+    if (role === 'department_admin') {
+        const [[user]] = await db.query('SELECT department FROM users WHERE id = ?', [id]);
+        allowed = Boolean(user?.department) && user.department === grievance.department;
+    }
+
+    if (!allowed) {
+        res.status(403).json({ error: 'This grievance is not assigned to you' });
+        return null;
+    }
+    return grievance;
+};
 
 /**
  * CREATE NEW GRIEVANCE
  * POST /api/grievances
  * 
- * NOW WITH AI-POWERED PRIORITY DETECTION! 🤖
+ * NOW WITH AI-POWERED PRIORITY DETECTION! 
  */
 exports.createGrievance = async (req, res) => {
     try {
@@ -36,22 +64,22 @@ exports.createGrievance = async (req, res) => {
         // Get image URL if uploaded
         const image_url = req.file ? `/uploads/${req.file.filename}` : null;
 
-        // 🤖 AI-POWERED PRIORITY DETECTION WITH FALLBACK
-        console.log('🤖 Using AI to analyze grievance priority...');
+        // AI-POWERED PRIORITY DETECTION WITH FALLBACK
+        console.log('Using AI to analyze grievance priority...');
 
         let aiAnalysis;
         try {
             // Try AI analysis first
             aiAnalysis = await analyzePriorityWithAI(category, description);
-            console.log('✅ AI Analysis Successful:', aiAnalysis.priority);
+            console.log('AI Analysis Successful:', aiAnalysis.priority);
         } catch (aiError) {
             // If AI fails, use keyword-based fallback
-            console.log('⚠️ AI failed, using fallback:', aiError.message);
+            console.log('AI failed, using fallback:', aiError.message);
             aiAnalysis = detectPriorityWithKeywords(category, description);
-            console.log('✅ Fallback Analysis Complete:', aiAnalysis.priority);
+            console.log('Fallback Analysis Complete:', aiAnalysis.priority);
         }
 
-        console.log('📊 Final Analysis:', {
+        console.log('Final Analysis:', {
             priority: aiAnalysis.priority,
             deadline: aiAnalysis.deadline,
             reasoning: aiAnalysis.reasoning,
@@ -63,6 +91,7 @@ exports.createGrievance = async (req, res) => {
         // ========================================
         let studentDepartment = null;
         let currentHandlerEmail = null;
+        let handlerRole = 'department_admin';
 
         if (!isAnonymous) {
             const [student] = await db.query(
@@ -85,6 +114,13 @@ exports.createGrievance = async (req, res) => {
             }
         }
 
+        // Without a department there is no HOD to read it, so it goes straight to the principal
+        if (!currentHandlerEmail) {
+            const [[principal]] = await db.query("SELECT email FROM users WHERE role = 'principal' LIMIT 1");
+            handlerRole = 'principal';
+            currentHandlerEmail = principal?.email || null;
+        }
+
         // Insert grievance with AI-detected priority AND hierarchical routing
         const [result] = await db.query(
             `INSERT INTO grievances 
@@ -96,11 +132,11 @@ exports.createGrievance = async (req, res) => {
                 category,
                 description,
                 image_url,
-                aiAnalysis.priority,        // 🤖 AI-detected priority
-                aiAnalysis.deadline,        // 🤖 AI-calculated deadline
+                aiAnalysis.priority,        // AI-detected priority
+                aiAnalysis.deadline,        // AI-calculated deadline
                 isAnonymous ? 1 : 0,        // SQLite uses 1/0 for boolean
                 studentDepartment,          // NEW: Student's department
-                'department_admin',         // NEW: Initial handler role
+                handlerRole,
                 currentHandlerEmail         // NEW: HOD's email
             ]
         );
@@ -115,7 +151,7 @@ exports.createGrievance = async (req, res) => {
             [
                 grievanceId,
                 'SUBMITTED',
-                req.user.email,
+                isAnonymous ? 'Anonymous' : req.user.email, // staff can read this entry
                 'student',
                 `Grievance submitted${studentDepartment ? ' to ' + studentDepartment + ' department' : ''}`
             ]
@@ -126,6 +162,7 @@ exports.createGrievance = async (req, res) => {
             grievanceId: result.insertId,
             priority: aiAnalysis.priority,
             deadline: aiAnalysis.deadline,
+            reason: aiAnalysis.reasoning,
             ai_analysis: {
                 reasoning: aiAnalysis.reasoning,
                 urgency_score: aiAnalysis.urgency_score || 5,
@@ -135,7 +172,7 @@ exports.createGrievance = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('❌ Create grievance error:', error);
+        console.error('Create grievance error:', error);
         console.error('Stack trace:', error.stack);
         res.status(500).json({
             error: 'Failed to submit grievance',
@@ -214,15 +251,12 @@ exports.getMyGrievances = async (req, res) => {
                     WHEN UPPER(g.status) != 'RESOLVED' AND datetime(g.deadline) < datetime('now') THEN 'OVERDUE'
                     ELSE g.status
                 END as computed_status,
-                gh.remarks as resolution,
-                gh.created_at as resolved_at
+                (SELECT remarks FROM grievance_history h WHERE h.grievance_id = g.id AND h.action = 'RESOLVED'
+                    ORDER BY h.id DESC LIMIT 1) as resolution,
+                (SELECT created_at FROM grievance_history h WHERE h.grievance_id = g.id AND h.action = 'RESOLVED'
+                    ORDER BY h.id DESC LIMIT 1) as resolved_at,
+                EXISTS (SELECT 1 FROM feedback f WHERE f.grievance_id = g.id) as has_feedback
             FROM grievances g
-            LEFT JOIN (
-                SELECT grievance_id, remarks, created_at
-                FROM grievance_history
-                WHERE action = 'RESOLVED'
-                ORDER BY created_at DESC
-            ) gh ON g.id = gh.grievance_id AND g.status = 'RESOLVED'
             WHERE g.student_id = ?
             ORDER BY g.created_at DESC
         `, [req.user.id]);
@@ -368,6 +402,7 @@ exports.updateStatus = async (req, res) => {
         const { id } = req.params;
         const { assigned_department } = req.body;
         const status = req.body.status && String(req.body.status).toUpperCase();
+        if (!await findForStaff(req, res)) return;
 
         if (status && !['PENDING', 'IN_PROGRESS', 'RESOLVED'].includes(status)) {
             return res.status(400).json({ error: 'Invalid status' });
@@ -397,7 +432,7 @@ exports.updateStatus = async (req, res) => {
             updateValues
         );
 
-        if (status === 'RESOLVED') await logResolved(id, req.user);
+        if (status === 'RESOLVED') await logResolved(id, req.user, String(req.body.remarks || '').trim());
 
         res.json({ message: 'Grievance updated successfully' });
 
@@ -414,6 +449,7 @@ exports.updateStatus = async (req, res) => {
 exports.resolveGrievance = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!await findForStaff(req, res)) return;
 
         await db.query(
             'UPDATE grievances SET status = ? WHERE id = ?',
@@ -444,13 +480,14 @@ exports.forwardGrievance = async (req, res) => {
             return res.status(400).json({ error: 'Recipient email is required' });
         }
 
-        // Determine the role based on email
-        let newHandlerRole = 'principal';
-        if (forwardTo.includes('principal')) {
-            newHandlerRole = 'principal';
-        } else if (forwardTo.includes('admin')) {
-            newHandlerRole = 'domain_admin';
+        if (!await findForStaff(req, res)) return;
+
+        // Only real staff accounts can receive a grievance
+        const [[recipient]] = await db.query('SELECT email, role FROM users WHERE email = ?', [String(forwardTo)]);
+        if (!recipient || !['principal', 'domain_admin', 'department_admin'].includes(recipient.role)) {
+            return res.status(400).json({ error: 'That person cannot receive grievances' });
         }
+        const assignedDomain = recipient.role === 'domain_admin' ? recipient.email.split('.')[0] : null;
 
         // Update grievance with new handler
         await db.query(
@@ -458,9 +495,10 @@ exports.forwardGrievance = async (req, res) => {
              SET current_handler_role = ?, 
                  current_handler_email = ?,
                  forwarded_by = ?,
+                 assigned_domain = COALESCE(?, assigned_domain),
                  forwarded_at = CURRENT_TIMESTAMP
              WHERE id = ?`,
-            [newHandlerRole, forwardTo, req.user.email, id]
+            [recipient.role, recipient.email, req.user.email, assignedDomain, id]
         );
 
         // Log in grievance history
@@ -513,7 +551,7 @@ exports.getPrincipalGrievances = async (req, res) => {
                 END as student_email
             FROM grievances g
             LEFT JOIN users u ON g.student_id = u.id
-            WHERE g.current_handler_role = 'principal'
+            WHERE g.current_handler_role = 'principal' OR g.assigned_domain IS NOT NULL
             ORDER BY 
                 CASE UPPER(g.priority)
                     WHEN 'HIGH' THEN 1
@@ -634,6 +672,8 @@ exports.getGrievanceHistory = async (req, res) => {
             return res.status(403).json({ error: 'Unauthorized to view this grievance history' });
         }
 
+        if (req.user.role !== 'student' && !await findForStaff(req, res)) return;
+
         // Get complete history from grievance_history table
         const [history] = await db.query(`
             SELECT 
@@ -645,8 +685,13 @@ exports.getGrievanceHistory = async (req, res) => {
                 created_at
             FROM grievance_history
             WHERE grievance_id = ?
-            ORDER BY created_at ASC
+            ORDER BY id ASC
         `, [id]);
+
+        // Older anonymous grievances still have the student's email in this entry
+        if (grievance[0].is_anonymous) {
+            history.forEach(h => { if (h.performed_by_role === 'student') h.performed_by = 'Anonymous'; });
+        }
 
         // Get current handler information
         const currentHandler = {

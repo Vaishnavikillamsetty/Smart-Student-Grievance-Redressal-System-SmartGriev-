@@ -11,7 +11,7 @@ A grievance system for colleges. Students submit a complaint and can follow it f
 ![Gemini API](https://img.shields.io/badge/Gemini%20API-4285F4?style=flat&logo=googlegemini&logoColor=white)
 
 **Live page:** https://smart-student-grievance-redressal-s.vercel.app
-This is an interface preview. Sign-in is offline until the new server is hosted.
+The home page is live. Sign-in needs the server, which is not hosted yet, so run it locally to try the dashboards.
 
 ## How it works
 
@@ -24,14 +24,14 @@ flowchart LR
     D -- "solution" --> S
 ```
 
-Gemini reads the description and sets a priority. If the AI is unavailable or has no key, keyword rules do it instead. Late grievances are marked overdue and their escalation level goes up.
+Gemini reads the description and sets a priority. If the AI is unavailable or has no key, keyword rules do it instead. Late grievances are marked overdue and their escalation level goes up. Anonymous grievances carry no name or department, so they go straight to the principal.
 
 ## Who can do what
 
 | Role | What they do |
 | --- | --- |
-| Student | Submit grievances, with a photo or anonymously, track them and rate the outcome |
-| HOD | Review grievances from their department and forward them |
+| Student | Submit grievances, with a photo or anonymously, track the named ones and rate the outcome |
+| HOD | Review grievances from their department, resolve them or forward them |
 | Principal | Review forwarded grievances and assign them to a domain |
 | Domain admin | Resolve hostel, exam, maintenance, IT, library or transport grievances |
 | Admin | See all grievances and statistics, and manage users |
@@ -65,6 +65,14 @@ Open http://localhost:3000. The database, departments and staff accounts are cre
 | Principal | `principal@adityatekkali.edu.in` |
 | HOD | `hod.cse@adityatekkali.edu.in`, and the same for `ece`, `eee`, `mech`, `civil` and `it` |
 | Domain admin | `hostel.admin@adityatekkali.edu.in`, and the same for `exam`, `maintenance`, `it`, `library` and `transport` |
+
+## How accounts and data are protected
+
+- The server checks the role on every request, not only the page. An HOD can open only their department's grievances, and a domain admin only those assigned to them.
+- Anonymous grievances store no student ID, and staff see "Anonymous" in the history.
+- Text typed by users is escaped before it is shown.
+- After 20 failed logins or registrations in 15 minutes, an address has to wait.
+- Uploads must be JPG, PNG or GIF and under 5 MB.
 
 ## Settings
 

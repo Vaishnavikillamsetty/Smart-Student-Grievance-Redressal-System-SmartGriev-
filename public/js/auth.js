@@ -1,6 +1,15 @@
 // API Base URL
 const API_URL = '/api';
 
+/** Reads the server's answer, or explains that there is no server behind this page. */
+async function readReply(response) {
+    try {
+        return await response.json();
+    } catch {
+        throw new Error('The SmartGriev server is not answering. Please try again in a minute.');
+    }
+}
+
 // Modal Functions
 function openModal(type) {
     const modal = document.getElementById(`${type}Modal`);
@@ -50,7 +59,7 @@ if (loginForm) {
                 body: JSON.stringify({ email, password })
             });
 
-            const data = await response.json();
+            const data = await readReply(response);
 
             if (!response.ok) {
                 throw new Error(data.error || 'Login failed');
@@ -81,7 +90,7 @@ if (loginForm) {
     });
 }
 
-// ✅ UPDATED Register Form Handler with Confirm Password Validation
+// UPDATED Register Form Handler with Confirm Password Validation
 const registerForm = document.getElementById('registerForm');
 if (registerForm) {
     registerForm.addEventListener('submit', async (e) => {
@@ -100,7 +109,7 @@ if (registerForm) {
         errorDiv.classList.add('hidden');
         successDiv.classList.add('hidden');
 
-        // ✅ FRONTEND VALIDATION: Check if department is selected
+        // FRONTEND VALIDATION: Check if department is selected
         if (!department) {
             errorDiv.textContent = 'Please select your department';
             errorDiv.classList.remove('hidden');
@@ -108,7 +117,7 @@ if (registerForm) {
             return;
         }
 
-        // ✅ FRONTEND VALIDATION: Check if passwords match
+        // FRONTEND VALIDATION: Check if passwords match
         if (password !== confirmPassword) {
             errorDiv.textContent = 'Passwords do not match';
             errorDiv.classList.remove('hidden');
@@ -116,7 +125,7 @@ if (registerForm) {
             return; // Stop submission
         }
 
-        // ✅ FRONTEND VALIDATION: Check password length
+        // FRONTEND VALIDATION: Check password length
         if (password.length < 6) {
             errorDiv.textContent = 'Password must be at least 6 characters long';
             errorDiv.classList.remove('hidden');
@@ -139,9 +148,9 @@ if (registerForm) {
                 })
             });
 
-            const data = await response.json();
+            const data = await readReply(response);
 
-            // ✅ HANDLE ERROR RESPONSE (Check both response.ok and data.success)
+            // HANDLE ERROR RESPONSE (Check both response.ok and data.success)
             if (!response.ok || data.success === false) {
                 // Display the specific error message from backend
                 errorDiv.textContent = data.message || data.error || 'Registration failed. Please try again.';
@@ -151,7 +160,7 @@ if (registerForm) {
                 return;
             }
 
-            // ✅ HANDLE SUCCESS RESPONSE
+            // HANDLE SUCCESS RESPONSE
             successDiv.textContent = data.message || 'Registration successful! Please login.';
             successDiv.classList.remove('hidden');
             errorDiv.classList.add('hidden');
