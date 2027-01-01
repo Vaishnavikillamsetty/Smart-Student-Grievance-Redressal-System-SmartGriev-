@@ -109,7 +109,7 @@ Every route except register, login and health needs a login token.
 2. Enter `SEED_PASSWORD` (for the first staff accounts) and `GEMINI_API_KEY` when asked.
 3. Click **Deploy Blueprint**, then open `/api/health` on the new address. It should show `ok`.
 
-On Vercel, data is temporary and disappears when the server restarts.
+The live page on Vercel serves only the files in `public`. Sign-in needs this server.
 
 ## Author
 
